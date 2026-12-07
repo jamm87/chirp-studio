@@ -462,39 +462,7 @@ td.editing{padding:0 3px;overflow:visible}
 .setup-blocks .id-opt{align-items:center}
 @media (max-width:640px){.setup-grid,.setup-blocks{grid-template-columns:1fr}}
 
-/* ---- styles: tokens per style, each with light and dark ----
-   Mono borrows the general look of a monochrome design system (ink on
-   near-white, hairline borders instead of shadows, pill buttons, tight
-   600 headings). Fonts: Geist if installed, else Inter / the system font;
-   nothing is downloaded. */
-:root[data-style="mono"]{
-  --bg:#fafafa; --bg-side:#fafafa; --bg-raise:#ffffff; --hover:#f0f0f1; --press:#e7e7ea;
-  --fg:#09090b; --fg2:#3f3f46; --fg3:#62626b; --line:#e4e4e7; --line2:#e4e4e7; --line-ctl:#8a8a93;
-  --accent:#09090b; --accent-fg:#ffffff; --accent-soft:#efeff1; --accent-line:#d4d4d8;
-  --shadow:0 0 0 1px #e4e4e7,0 8px 24px rgba(0,0,0,.06);
-  --f-ui:"Geist","Geist Sans","Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --f-mono:"Geist Mono","JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
-}
-@media (prefers-color-scheme: dark){ :root[data-style="mono"]:not([data-theme="light"]){
-  --bg:#0a0a0a; --bg-side:#0a0a0a; --bg-raise:#111113; --hover:#1a1a1d; --press:#232327;
-  --fg:#fafafa; --fg2:#d4d4d8; --fg3:#a1a1aa; --line:#27272a; --line2:#27272a; --line-ctl:#71717a;
-  --accent:#fafafa; --accent-fg:#09090b; --accent-soft:#1c1c1f; --accent-line:#3f3f46;
-  --shadow:0 0 0 1px #27272a,0 10px 30px rgba(0,0,0,.5) }}
-:root[data-style="mono"][data-theme="dark"]{
-  --bg:#0a0a0a; --bg-side:#0a0a0a; --bg-raise:#111113; --hover:#1a1a1d; --press:#232327;
-  --fg:#fafafa; --fg2:#d4d4d8; --fg3:#a1a1aa; --line:#27272a; --line2:#27272a; --line-ctl:#71717a;
-  --accent:#fafafa; --accent-fg:#09090b; --accent-soft:#1c1c1f; --accent-line:#3f3f46;
-  --shadow:0 0 0 1px #27272a,0 10px 30px rgba(0,0,0,.5) }
-[data-style="mono"] .btn,[data-style="mono"] .sesschip,[data-style="mono"] .chip,[data-style="mono"] .devswitch,[data-style="mono"] .vtab,[data-style="mono"] .home-tour{border-radius:999px}
-[data-style="mono"] .btn.sm,[data-style="mono"] .btn.xs{border-radius:999px}
-[data-style="mono"] .modal,[data-style="mono"] .home-card,[data-style="mono"] .list,[data-style="mono"] .setup-card,[data-style="mono"] .lib-src,[data-style="mono"] .compat,[data-style="mono"] .id-card{border-radius:8px}
-[data-style="mono"] .field input,[data-style="mono"] .field select,[data-style="mono"] .lib-q,[data-style="mono"] .menu,[data-style="mono"] .pop{border-radius:12px}
-[data-style="mono"] h1{font-weight:600;letter-spacing:-.04em}
-[data-style="mono"] h2,[data-style="mono"] .modal-h h2{font-weight:600;letter-spacing:-.03em}
-[data-style="mono"] .top .search{height:34px;min-width:300px;border-radius:12px;background:var(--bg-raise);border:1px solid var(--line2)}
-[data-style="mono"] .r-ico{background:var(--bg-raise);border:1px solid var(--line2);color:var(--fg)}
-[data-style="mono"] a{text-decoration:underline;text-underline-offset:2px}
-[data-style="mono"] .home-card:hover{background:var(--bg-raise);border-color:var(--fg3)}
+/* ---- styles: the default one (above) and high contrast (below) ---- */
 
 :root[data-style="contrast"]{
   --bg:#ffffff; --bg-side:#ffffff; --bg-raise:#ffffff; --hover:#ececec; --press:#dcdcdc;

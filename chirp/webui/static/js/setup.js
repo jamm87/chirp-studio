@@ -16,7 +16,9 @@ export const uiLevel = () => { const v = pref('ui_level', 'pro'); return v === '
 export const atLeast = l => RANK[uiLevel()] >= (RANK[l] ?? 1);
 const BLOCK_DEFAULTS = { lib: true, src: true, stock: true, recent: true, search: true };
 export const block = k => { const b = pref('ui_blocks', null) || {}; return b[k] ?? BLOCK_DEFAULTS[k] ?? true; };
-export const uiStyle = () => pref('ui_style', 'notion');
+// Two styles: the default one and high contrast. Older saved choices
+// ('notion', 'mono') are the default one now.
+export const uiStyle = () => pref('ui_style', 'default') === 'contrast' ? 'contrast' : 'default';
 
 // Columns a Simple view leaves out (the memory keeps them; Pro and
 // Pro shows them)
@@ -25,7 +27,7 @@ export const SIMPLE_HIDDEN_COLS = new Set(['rtone', 'ctone', 'dtcs', 'rx_dtcs', 
 export function applyInterface(level = uiLevel(), style = uiStyle()) {
   const r = document.documentElement;
   r.dataset.level = level;
-  if (style === 'notion') delete r.dataset.style; else r.dataset.style = style;
+  if (style !== 'contrast') delete r.dataset.style; else r.dataset.style = style;
 }
 
 const LEVEL_INFO = {
@@ -33,8 +35,7 @@ const LEVEL_INFO = {
   pro: ['Pro', 'Everything: your frequency lists and library, public databases, ready-made lists, banks, band plan and automatic edits, every tone field and the developer tools.'],
 };
 const STYLE_INFO = {
-  notion: ['Amber', 'Soft greys and an amber accent, like a radio display.'],
-  mono: ['Mono', 'Ink on near-white, no accent colour, hairline borders and pill buttons.'],
+  default: ['Default', 'Soft greys and an amber accent, like a radio display.'],
   contrast: ['High contrast', 'Black text, strong borders and a thicker focus ring.'],
 };
 const BLOCKS = [['lib', 'Frequency library', 'book'], ['src', 'Public databases', 'globe'], ['stock', 'Ready-made lists', 'box'], ['recent', 'Recent files', 'clock'], ['search', 'Search box in the top bar (Ctrl K always works)', 'search']];
@@ -60,7 +61,7 @@ export async function setupDialog(first = false) {
       <p class="p-sec">In the sidebar</p>
       <div class="setup-blocks">${BLOCKS.map(([k, l, i]) => `<label class="id-opt"><input type="checkbox" data-block="${k}"${block(k) ? ' checked' : ''}>${ic(i, 15)}<span>${esc(l)}</span></label>`).join('')}</div>
       <p class="p-sec">Style</p>
-      <div class="setup-grid">${Object.keys(STYLE_INFO).map(k => card('sty', k, STYLE_INFO[k], k === before.style)).join('')}</div>
+      <div class="setup-grid two">${Object.keys(STYLE_INFO).map(k => card('sty', k, STYLE_INFO[k], k === before.style)).join('')}</div>
       ${first ? `<label class="id-opt" style="margin-top:10px"><input type="checkbox" data-loc checked>${ic('pin', 15)}<span>${esc('Set my location next, so public databases search around me')}</span></label>` : ''}
     </div>
     <div class="modal-f">${first ? '<button class="btn ghost" data-skip>Skip, use Pro</button>' : '<button class="btn ghost" data-x>Cancel</button>'}<button class="btn primary" data-ok>${first ? 'Start' : 'Save'}</button></div>`,
@@ -79,7 +80,7 @@ export async function setupDialog(first = false) {
     });
     el.addEventListener('click', e => {
       if (e.target.closest('[data-x]')) done(null);
-      if (e.target.closest('[data-skip]')) done({ level: 'pro', style: 'notion', blocks: { ...BLOCK_DEFAULTS }, loc: false });
+      if (e.target.closest('[data-skip]')) done({ level: 'pro', style: 'default', blocks: { ...BLOCK_DEFAULTS }, loc: false });
       if (e.target.closest('[data-ok]')) {
         const blocks = {}; el.querySelectorAll('[data-block]').forEach(x => { blocks[x.dataset.block] = x.checked; });
         done({ ...cur(), blocks, loc: !!el.querySelector('[data-loc]')?.checked });
