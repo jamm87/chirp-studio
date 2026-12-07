@@ -341,6 +341,15 @@ def _shift(text):
 CALLSIGN = re.compile(r'^\s*([A-Z]{1,2}\d[A-Z]{1,4})\b', re.I)
 
 
+def place_of(p):
+    """'Town (Province)' from Localidad/Provincia, or whichever is set."""
+    town = (p.get('Localidad') or '').strip()
+    prov = (p.get('Provincia') or '').strip()
+    if town and prov and town.lower() != prov.lower():
+        return '%s (%s)' % (town, prov)
+    return town or prov or None
+
+
 def map_ure(row):
     """data/repetidores_balizas_ure.json: URE repeaters and beacons."""
     p = row['props']
@@ -352,7 +361,7 @@ def map_ure(row):
     entry = {'id': row['id'], 'title': title or _('Untitled'), 'name': call,
              'url': None, 'notes': p.get('Titular') or '', 'tags': [],
              'status': 'ok', 'reasons': [], 'warnings': [],
-             'zone': None, 'lat': lat, 'lon': lon}
+             'zone': None, 'lat': lat, 'lon': lon, 'place': place_of(p)}
     for group, val in (('Categoría', 'Balizas URE' if tipo.lower().startswith(
                             'baliza') else 'Repetidores URE'),
                        ('Banda', p.get('Banda')), ('Modo', p.get('Modo'))):
@@ -375,7 +384,8 @@ def map_ure(row):
                  tmode='Tone' if tone else '', rtone=tone, ctone=tone,
                  digital=False, rx_only=beacon,
                  comment=' · '.join(x for x in (
-                     tipo, p.get('Locator'), entry['notes']) if x)[:200])
+                     tipo, entry['place'], p.get('Locator'), entry['notes'])
+                     if x)[:200])
     return entry
 
 

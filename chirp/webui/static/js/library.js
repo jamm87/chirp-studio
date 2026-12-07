@@ -59,7 +59,7 @@ export function renderLibrary(p) {
   let list = freqs.filter(e => fits(e) &&
     (!L.estado || e.tags.some(t => t.group === 'Estado' && t.value === L.estado)) &&
     (!L.tags.size || [...L.tags].every(t => e.tags.some(x => x.value === t))) &&
-    (!q || (e.title + ' ' + mhz(e.freq) + ' ' + e.tags.map(t => t.value).join(' ') + ' ' + (e.notes || '')).toLowerCase().includes(q)));
+    (!q || (e.title + ' ' + mhz(e.freq) + ' ' + e.tags.map(t => t.value).join(' ') + ' ' + (e.notes || '') + ' ' + (e.place || '')).toLowerCase().includes(q)));
   list.sort((a, b) => !fits(a) - !fits(b) || a.freq - b.freq);
   const groups = new Map();
   for (const e of list) {
@@ -123,7 +123,8 @@ function itemHTML(e, d) {
     <div style="min-width:0"><div class="l1"><span class="nm">${safeUrl(e.url) ? `<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(e.title)}</a>` : esc(e.title)}</span><span class="mono faint">${mhz(e.freq)}</span></div>
       <div class="l2">${pill(mode)}${e.tmode ? pill(e.tmode) + `<span class="mono">${esc(tone)}</span>` : ''}${e.duplex && e.duplex !== 'off' ? `<span class="mono">${e.duplex === 'split' ? 'TX ' + mhz(e.offset) : esc(e.duplex) + mhz(e.offset)}</span>` : ''}${e.rx_only ? '<span class="pill">RX only</span>' : ''}${tags.map(t => `<span class="pill ${tagColor(t.value)}">${esc(t.value)}</span>`).join('')}</div>
       ${radioBad ? `<div class="why err">${ic('err', 13)}${esc(e.reasons[0] || 'Not compatible')}</div>` : ''}
-      ${!lc.ok ? `<div class="why err">${ic('pin', 13)}${esc(lc.reason)}</div>` : lc.near ? `<div class="why info">${ic('pin', 13)}${esc(lc.near)}</div>` : ''}
+      ${(() => { const pl = e.place ? `<b class="lib-place">${esc(e.place)}</b>` : ''; const sep = pl ? '<span class="faint"> · </span>' : '';
+        return !lc.ok ? `<div class="why err">${ic('pin', 13)}${pl}${sep}<span>${esc(lc.reason)}</span></div>` : lc.near ? `<div class="why info">${ic('pin', 13)}${pl}${sep}<span>${esc(lc.near)}</span></div>` : pl ? `<div class="why info">${ic('pin', 13)}${pl}</div>` : ''; })()}
       ${(() => { if (bad) return ''; const short = e.warnings.filter(w => /^Name shortened/.test(w)); const real = e.warnings.filter(w => !/^Name shortened/.test(w));
         return (real.length ? `<div class="why warn">${ic('warn', 13)}${esc(real.join(' · '))}</div>` : '') + (short.length ? `<div class="why" style="color:var(--fg3)">${esc(short[0].replace('Name shortened to', 'Stored as'))}</div>` : ''); })()}
       ${e.on_radio.length ? `<div class="why info">${ic('check', 13)}Already on the radio in #${e.on_radio.slice(0, 3).join(', #')}</div>` : ''}</div>

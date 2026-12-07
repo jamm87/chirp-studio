@@ -168,7 +168,7 @@ def test_map_ure():
     rows = [row(_id='r', Callsign='ED4YAX', Frecuencia_MHz=145.775,
                 Tipo='Repetidor', Shift='-600 kHz', Modo='FM',
                 Canal='RV62 - R7', Subtono_CTCSS='77.0', Locator='IN80dk',
-                Estado='Activo'),
+                Localidad='Leganés', Provincia='Madrid', Estado='Activo'),
             row(_id='u', Callsign='ED4ZZZ', Frecuencia_MHz=438.925,
                 Tipo='Repetidor', Shift='-7.6 MHz', Modo='C4FM',
                 Subtono_CTCSS='', Locator='IN80', Estado='Activo'),
@@ -184,6 +184,8 @@ def test_map_ure():
         ('-', 600000, 'Tone', 77.0)
     assert r['title'] == 'ED4YAX · RV62 - R7' and r['lat'] is not None
     assert (e['u']['offset'], e['u']['mode']) == (7600000, 'DN')
+    assert r['place'] == 'Leganés (Madrid)' and 'Leganés' in r['comment']
+    assert e['u']['place'] is None
     assert e['b']['rx_only'] and e['b']['mode'] == 'CW'
     assert e['x']['status'] == 'not_frequency'
     st = library.check_entry(r, radio('Baofeng_UV-5R.img').get_features(),
