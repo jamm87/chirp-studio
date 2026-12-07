@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:640px;overflow:hidden}
+body{background:#141A24;font-family:"Segoe UI",Inter,Arial,sans-serif;color:#F3F1EC;position:relative}
+.glow{position:absolute;right:-180px;top:-200px;width:820px;height:820px;border-radius:50%;background:radial-gradient(circle,#2457D6 0%,rgba(36,87,214,0) 65%);opacity:.55}
+.waves{position:absolute;left:0;bottom:0;opacity:.18}
+.left{position:absolute;left:72px;top:84px;width:560px}
+.logo{display:flex;align-items:center;gap:16px;margin-bottom:40px}
+.mark{width:64px;height:64px;border-radius:16px;background:#F3F1EC;display:flex;align-items:center;justify-content:center}
+.logo b{font-size:34px;letter-spacing:.5px}
+.logo span{font-size:16px;font-weight:600;color:#8FB0FF;border:1.5px solid #3A4A66;border-radius:999px;padding:4px 12px;margin-left:4px}
+h1{font-size:60px;line-height:1.04;font-weight:700;letter-spacing:-1.5px}
+h1 em{font-style:normal;color:#8FB0FF}
+p{margin-top:24px;font-size:22px;line-height:1.45;color:#B9C3D3}
+.chips{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+.chip{font-size:16px;font-weight:600;padding:7px 14px;border-radius:999px;background:#1E2633;border:1.5px solid #2D3747;color:#DDE4EF}
+.win{position:absolute;left:690px;top:96px;width:540px;height:470px;background:#FBFAF7;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;color:#1C2128}
+.bar{height:44px;background:#F1EFE9;border-bottom:1px solid #DDD9D0;display:flex;align-items:center;gap:8px;padding:0 14px}
+.pill{font-size:12.5px;padding:5px 10px;border:1px solid #DDD9D0;border-radius:8px;background:#fff;color:#4A5260;white-space:nowrap}
+.pill b{color:#1C2128}
+.tog{width:26px;height:15px;border-radius:9px;background:#2457D6;display:inline-block;vertical-align:middle;position:relative;margin-left:4px}
+.tog:after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.hd{padding:16px 18px 8px;display:flex;align-items:center;gap:10px}
+.hd h3{font-size:22px}
+.btn{font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:7px;border:1px solid #DDD9D0;background:#fff}
+.btn.p{background:#2457D6;color:#fff;border-color:#2457D6}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:#6B7280;font-size:12px;padding:8px 10px;border-bottom:1px solid #DDD9D0;border-top:1px solid #DDD9D0;background:#FBFAF7}
+td{padding:8.5px 10px;border-bottom:1px solid #ECE9E2}
+td.n{color:#9AA0A8;width:46px}
+td.h{color:#B8BDC5;width:20px;padding-right:0}
+td.f{font-family:Consolas,monospace;font-weight:600}
+tr.sel td{background:#E8EEFC}
+tr.drag td{background:#fff}
+.dragrow{position:absolute;left:706px;top:381px;width:520px;background:#fff;border-radius:8px;box-shadow:0 14px 30px rgba(20,26,36,.35);transform:rotate(-1.6deg);font-size:13.5px;color:#1C2128;display:flex;gap:16px;padding:9px 12px;border:1.5px solid #2457D6}
+.dragrow .f{font-family:Consolas,monospace;font-weight:600}
+.tag{font-size:11px;padding:2px 7px;border-radius:5px;background:#FCEBDD;color:#9A4A12;font-weight:600}
+.tag.b{background:#E2EAFB;color:#1E46B0}
+</style></head><body>
+<div class="glow"></div>
+<svg class="waves" width="700" height="260" viewBox="0 0 700 260"><path d="M0 200 Q 60 120 120 200 T 240 200 T 360 200 T 480 200 T 600 200 T 720 200" fill="none" stroke="#8FB0FF" stroke-width="3"/><path d="M0 230 Q 40 170 80 230 T 160 230 T 240 230 T 320 230 T 400 230 T 480 230 T 560 230 T 640 230 T 720 230" fill="none" stroke="#8FB0FF" stroke-width="2"/></svg>
+<div class="left">
+<div class="logo"><div class="mark"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#141A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 4 12 3-9 2 3h6"/></svg></div><b>CHIRP</b><span>Studio</span></div>
+<h1>Program your radio,<br><em>no hidden menus.</em></h1>
+<p>CHIRP Studio, a new interface for CHIRP: drag-to-reorder channels, a frequency library filtered for your radio and location, and a guided identify wizard.</p>
+<div class="chips"><span class="chip">1000+ radios</span><span class="chip">Drag &amp; drop</span><span class="chip">Location aware</span><span class="chip">Windows · macOS · Linux</span></div>
+</div>
+<div class="win">
+<div class="bar"><span class="pill">Working with <b>Baofeng K5-Plus</b></span><span class="pill">Near <b>Sierra de Madrid</b></span><span class="pill">Only what fits<span class="tog"></span></span></div>
+<div class="hd"><h3>Baofeng K5-Plus</h3><span style="flex:1"></span><span class="btn p">Download</span><span class="btn">Upload</span><span class="btn">Identify</span></div>
+<table>
+<tr><th></th><th>#</th><th>Frequency</th><th>Name</th><th>Duplex</th><th>Tone</th><th></th></tr>
+<tr><td class="h">⋮⋮</td><td class="n">1</td><td class="f">145.775</td><td>ED4YAE</td><td>− 0.6</td><td>88.5</td><td><span class="tag b">Repeater</span></td></tr>
+<tr class="sel"><td class="h">⋮⋮</td><td class="n">2</td><td class="f">446.006</td><td>PMR1</td><td>—</td><td>—</td><td><span class="tag">PMR446</span></td></tr>
+<tr><td class="h">⋮⋮</td><td class="n">3</td><td class="f">118.255</td><td>LEMD ATIS</td><td>RX only</td><td>—</td><td><span class="tag b">Airband</span></td></tr>
+<tr><td class="h">⋮⋮</td><td class="n">4</td><td class="f">145.500</td><td>CALL 2M</td><td>—</td><td>—</td><td></td></tr>
+<tr><td class="h">⋮⋮</td><td class="n">5</td><td class="f"></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="h">⋮⋮</td><td class="n">6</td><td class="f">433.500</td><td>CALL 70</td><td>—</td><td>—</td><td></td></tr>
+<tr><td class="h">⋮⋮</td><td class="n">7</td><td class="f">156.800</td><td>MARINE 16</td><td>—</td><td>—</td><td><span class="tag">Marine</span></td></tr>
+</table>
+</div>
+<div class="dragrow"><span style="color:#2457D6">⋮⋮</span><span class="f">439.950</span><span>RPT SIERRA</span><span style="color:#6B7280">− 7.6 · 77.0 Hz</span><span class="tag b">Library</span></div>
+</body></html>

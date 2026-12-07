@@ -16,13 +16,11 @@
 import logging
 
 import requests
-import wx
 
 from chirp.drivers import generic_csv
 from chirp import errors
 from chirp.sources import base
 
-_ = wx.GetTranslation
 LOG = logging.getLogger(__name__)
 
 

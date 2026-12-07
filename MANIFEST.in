@@ -7,6 +7,7 @@ include chirp/share/*.ico
 include chirp/share/*.yaml
 include chirp/share/*.1
 include chirp/stock_configs/*
+recursive-include chirp/webui/static *.html *.css *.js
 include chirp/locale/*/LC_MESSAGES/*.mo
 exclude chirp/locale/*
 include COPYING

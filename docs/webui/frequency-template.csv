@@ -1,0 +1,6 @@
+﻿Frequency,Name,Mode,Duplex,Offset,Tone,Comment,Category,Zone,Latitude,Longitude,Link
+446.00625,PMR 1,NFM,,,,"PMR446 channel 1, licence-free",PMR446,,,,
+145.500,CALL 2M,FM,,,,FM calling frequency,Amateur,,,,
+145.600,REPEATER R0,FM,-,0.6,88.5,Example: replace it with a repeater near you,Amateur,Madrid,40.4168,-3.7038,
+121.500,AIR GUARD,AM,,,,"Aviation emergency, listen only",Aviation,,,,
+156.800,MARINE 16,FM,,,,"Marine channel 16, listen only",Marine,,,,

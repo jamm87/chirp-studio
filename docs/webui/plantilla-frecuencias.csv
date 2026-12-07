@@ -1,0 +1,6 @@
+﻿Frecuencia,Nombre,Modo,Duplex,Desplazamiento,Tono,Comentario,Categoría,Zona,Latitud,Longitud,Enlace
+446.00625,PMR 1,NFM,,,,"PMR446 canal 1, uso libre",PMR446,,,,
+145.500,LLAMADA 2M,FM,,,,Frecuencia de llamada en FM,Radioaficionados,,,,
+145.600,REPETIDOR R0,FM,-,0.6,88.5,Ejemplo: cámbialo por un repetidor de tu zona,Radioaficionados,Madrid,40.4168,-3.7038,
+121.500,EMERG AIRE,AM,,,,"Emergencia aeronáutica, solo escucha",Aeronáutica,,,,
+156.800,MARINA 16,FM,,,,"Canal 16 marítimo, solo escucha",Marítima,,,,
