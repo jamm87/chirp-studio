@@ -2,6 +2,24 @@
 
 Objetivo: que cualquiera pueda descargar un instalador gratuito y usar la app sin tener Python, para Windows (`.exe`) y macOS (`.dmg`). Linux, de propina.
 
+## Hecho: versión portable de Windows
+
+`powershell -ExecutionPolicy Bypass -File packaging\build.ps1` deja en `dist/` un zip de unos 17 MB y su SHA-256. Se descomprime y se abre, sin instalar nada.
+
+| Archivo | Qué hace |
+|---|---|
+| `packaging/chirp-studio.spec` | Receta de PyInstaller. Escribe la lista de drivers durante la construcción |
+| `packaging/build.ps1` | Crea un entorno limpio, construye, comprueba y comprime |
+| `packaging/make_extras.py` | Versión del `.exe`, LEEME, licencias. `check` compara los modelos de radio del paquete con los del código y para si no coinciden |
+| `packaging/make_icon.py` | Dibuja `chirp-studio.ico` |
+
+- **Ajustes**: en `%APPDATA%\CHIRP`, o en `Data` junto al `.exe` si existe `portable.txt`.
+- **WebView2**: si falta, la app lo dice y ofrece abrir la página de descarga.
+- **Cable sin driver**: `chirp/webui/cables.py` lo detecta en Windows y enlaza el driver del fabricante.
+- **Falta**: firma, GitHub Actions, macOS (allí `import_drivers()` busca ficheros `.py` y hay que resolverlo) y probar una descarga y una subida reales con el paquete.
+
+Lo que sigue es el plan completo original.
+
 ## Resumen
 
 | Pieza | Windows | macOS |

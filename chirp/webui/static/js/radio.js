@@ -136,7 +136,55 @@ async function showPrompts(p, op, title) {
   return confirmDialog(title, parts.join(''), op === 'download' ? 'Start download' : 'Start upload', { html: true });
 }
 
+// ---- cable help -----------------------------------------------------------------
+// Says whether a cable is plugged in without its driver (Windows can tell),
+// and where each chip maker keeps the driver.
+function cableHTML(c) {
+  const chip = id => c.chips.find(x => x.id === id);
+  const links = c.system === 'linux' ? '<p>Linux already includes the cable drivers. If the port is listed but cannot be opened, add your user to the dialout group and sign in again.</p>'
+    : `<p>The driver depends on the chip in the cable. Windows and macOS usually have it already. If yours is missing, get it from the maker of the chip:</p>
+    <ul class="cable-chips">${c.chips.map(x => `<li><b>${esc(x.name)}</b><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(`${x.maker} driver`)}</a></li>`).join('')}</ul>`;
+  const found = c.broken.map(b => { const x = chip(b.chip); return `<div class="msg warn">${ic('warn', 15)}<div><b>${esc(b.no_driver ? `Your cable (${x.name} chip) is plugged in, but its driver is missing.` : `Your cable (${x.name} chip) is plugged in, but Windows cannot use it.`)}</b><p>${b.no_driver ? 'Install the driver, unplug the cable and plug it in again.' : b.chip === 'pl2303' ? 'It is often a copy of the Prolific chip, which recent drivers reject. The surest fix is a cable with an FTDI or CH340 chip.' : 'Unplug it and try another USB port. If it stays the same, reinstall the driver.'}</p>${x.url ? `<a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener">${ic('link', 13)}${esc(`${x.maker} driver`)}</a>` : ''}</div></div>`; }).join('');
+  // With the culprit known, the general advice would only bury it
+  return found || `<ol><li>Push the plug all the way into the radio. With many radios it needs a firm push.</li><li>Plug the cable straight into the computer, not into a hub.</li>${c.system === 'windows' ? '<li>Wait a minute with internet on: Windows often installs the driver by itself.</li>' : ''}</ol>
+    ${links}
+    <p>Cable chips that are cheap copies are a common cause of trouble. <a href="${esc(c.guide)}" target="_blank" rel="noopener">CHIRP’s cable guide</a></p>`;
+}
+const portOptions = (ports, port, none) => ports.map(p => `<option value="${esc(p.device)}"${p.device === port ? ' selected' : ''}>${esc(p.label)}</option>`).join('') || `<option value="">${none}</option>`;
+const cableBox = () => `<details class="cable"><summary>Is your cable not listed?</summary><div class="cable-b"></div><button type="button" class="btn sm" data-ports>${ic('sync', 13)}Look again</button></details>`;
+// Wires the help under a port list: opens it when there is no cable, and
+// "Look again" refreshes the list without leaving the dialog.
+async function mountCableBox(el, select, ports, none) {
+  const box = el.querySelector('.cable'), go = el.querySelector('[data-go]');
+  const draw = async list => {
+    let c;
+    try { c = await rpc('radio.cables'); } catch { return; }
+    if (!box.isConnected) return;
+    box.querySelector('.cable-b').innerHTML = cableHTML(c);
+    if (c.broken.length || !list.some(p => p.usb)) box.open = true;
+  };
+  box.querySelector('[data-ports]').addEventListener('click', async () => {
+    let r;
+    try { r = await rpc('radio.ports'); } catch (e) { return showError(e); }
+    const known = new Set([...select.options].map(o => o.value)), fresh = r.ports.find(p => p.usb && !known.has(p.device));
+    select.innerHTML = portOptions(r.ports, fresh?.device || select.value, none);
+    go.disabled = !select.value;
+    if (fresh) { box.open = false; toast(`${ic('usb', 14)} Cable detected on ${esc(fresh.label)}`); select.focus(); }
+    else if (!r.ports.some(p => p.usb)) toast('Still no cable found', { kind: 'warn' });
+    await draw(fresh ? r.ports : []);
+    if (fresh) box.open = false;
+  });
+  draw(ports);
+}
+export async function cableHelp() {
+  let c;
+  try { c = await rpc('radio.cables'); } catch (e) { return showError(e); }
+  await modal(`<div class="modal-h"><h2>Cable help</h2></div><div class="modal-b cable">${cableHTML(c)}</div><div class="modal-f"><span class="spacer"></span><button class="btn primary" data-x autofocus>Close</button></div>`,
+    (el, done) => el.addEventListener('click', e => { if (e.target.closest('[data-x]')) done(); }), { cls: 'wide' });
+}
+
 // ---- download -------------------------------------------------------------------
+const NO_PORT = 'No serial ports found. Connect the cable';
 export async function downloadFlow(opts = {}) {
   let list, ports;
   try { [list, ports] = await Promise.all([models(), rpc('radio.ports')]); } catch (e) { return showError(e); }
@@ -148,7 +196,8 @@ export async function downloadFlow(opts = {}) {
   if (!opts.modelId || !opts.port) {
     const res = await modal(`<div class="modal-h"><h2>Download from radio</h2><p>Reads every memory and setting. The radio is not changed, and a copy of what was read is kept.</p></div>
       <div class="modal-b">
-        <div class="field"><label for="dl-port">Cable / port</label><select id="dl-port">${ports.ports.map(p => `<option value="${esc(p.device)}"${p.device === port ? ' selected' : ''}>${esc(p.label)}</option>`).join('') || '<option value="">No serial ports found. Connect the cable</option>'}</select></div>
+        <div class="field"><label for="dl-port">Cable / port</label><select id="dl-port">${portOptions(ports.ports, port, NO_PORT)}</select></div>
+        ${cableBox()}
         <div class="field" style="align-items:start"><span class="flabel">Radio model</span><div><label class="lib-q" style="margin-bottom:6px">${ic('search', 14)}<input class="mp-q" placeholder="Search models"></label><div class="picker-list" style="max-height:30vh"></div></div></div>
         <p class="faint" id="dl-sel" style="margin:6px 0 0;font-size:13px"></p>
       </div>
@@ -158,6 +207,7 @@ export async function downloadFlow(opts = {}) {
       const show = () => { const m = list.find(x => x.id === modelId); sel.innerHTML = m ? `Model: <b>${esc(label(m))}</b>${sess && m.id !== sess.id ? ` <span style="color:var(--warn)">· ${esc('Not the radio you are working with')} (${esc(label(sess))})</span>` : ''}` : 'Pick the radio model.'; };
       modelPicker(el, list, modelId, m => { modelId = m.id; show(); el.querySelectorAll('.picker-list button').forEach(b => b.classList.toggle('act', b.dataset.id === m.id)); }, true);
       show();
+      mountCableBox(el, el.querySelector('#dl-port'), ports.ports, NO_PORT);
       el.addEventListener('click', e => {
         if (e.target.closest('[data-x]')) done(null);
         if (e.target.closest('[data-go]')) { port = el.querySelector('#dl-port').value; if (!modelId) return toast('Pick the radio model first', { kind: 'err' }); done(true); }
@@ -201,14 +251,18 @@ export async function uploadFlow(docId) {
         : `<p class="faint" style="margin:0 0 8px">No edits since you opened it: the radio gets the same memories it had.</p>`}
       <div class="msg info">${ic('rows', 15)}<span>In total, <b>${used}</b> of ${s.slots} memories in use</span></div>
       ${errs.length ? `<div class="msg err">${ic('err', 15)}<span>${errs.length} ${errs.length > 1 ? 'memories have' : 'memory has'} problems: #${errs.slice(0, 8).map(r => esc(r.extd_number || r.number)).join(', #')}${errs.length > 8 ? '…' : ''}. The radio may reject or change them.</span></div>` : ''}
-      <div class="field"><label for="ul-port">Cable / port</label><select id="ul-port">${ports.ports.map(p => `<option value="${esc(p.device)}"${p.device === ports.last_port ? ' selected' : ''}>${esc(p.label)}</option>`).join('') || '<option value="">No serial ports found</option>'}</select></div>
+      <div class="field"><label for="ul-port">Cable / port</label><select id="ul-port">${portOptions(ports.ports, ports.last_port, NO_PORT)}</select></div>
+      ${cableBox()}
       <label class="id-opt"><input type="checkbox" id="ul-backup"${pref('upload_backup', true) === false ? '' : ' checked'}><span><b>Save what the radio holds first</b><br><small class="faint">Reads the whole radio before writing, so it takes longer. If it cannot be read, nothing is written. Untick it if your radio has to be put in clone mode by hand for each transfer.</small></span></label>
     </div>
     <div class="modal-f"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-go ${ports.ports.length ? '' : 'disabled'}>${ic('up', 15)}Upload</button></div>`,
-  (el, done) => el.addEventListener('click', e => {
-    if (e.target.closest('[data-x]')) done(null);
-    if (e.target.closest('[data-go]')) done({ port: el.querySelector('#ul-port').value, backup: el.querySelector('#ul-backup').checked });
-  }));
+  (el, done) => {
+    mountCableBox(el, el.querySelector('#ul-port'), ports.ports, NO_PORT);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-x]')) done(null);
+      if (e.target.closest('[data-go]')) done({ port: el.querySelector('#ul-port').value, backup: el.querySelector('#ul-backup').checked });
+    });
+  });
   if (!res) return;
   try {
     const prep = await rpc('radio.prepare', { doc: docId });
@@ -261,8 +315,8 @@ export function initJobEvents() {
     modal(`<div class="modal-h"><h2>${q ? 'Search failed' : p.kind === 'upload' ? 'Upload failed' : 'Download failed'}</h2></div>
       <div class="modal-b"><div class="msg err">${ic('err', 15)}<span>${esc(p.error)}</span></div>${p.before_write ? `<p><b>Nothing was written to the radio.</b> What it holds could not be saved first. You can try again, or untick that option in the upload dialog.</p>` : ''}
       <p style="color:var(--fg2);line-height:1.5;margin:10px 0 0">${q ? 'Check your internet connection and the search options. Some sources limit how often you can query them.' : 'Check that the radio is on, the volume is up, the cable is fully inserted and the right model and port are selected.'}${p.link ? ` <a href="${esc(p.link)}" target="_blank" rel="noopener">More information</a>` : ''}</p></div>
-      <div class="modal-f"><button class="btn ghost" data-x>Close</button>${p.kind === 'download' ? '<button class="btn primary" data-retry>Try again</button>' : ''}</div>`,
-    (el, done) => el.addEventListener('click', e => { if (e.target.closest('[data-x]')) done(); if (e.target.closest('[data-retry]')) { done(); downloadFlow(); } }));
+      <div class="modal-f"><button class="btn ghost" data-x>Close</button>${q ? '' : '<button class="btn ghost" data-cable>Cable help</button>'}${p.kind === 'download' ? '<button class="btn primary" data-retry>Try again</button>' : ''}</div>`,
+    (el, done) => el.addEventListener('click', e => { if (e.target.closest('[data-x]')) done(); if (e.target.closest('[data-cable]')) { done(); cableHelp(); } if (e.target.closest('[data-retry]')) { done(); downloadFlow(); } }));
   });
 }
 export function jobBanners(filter = () => true) {

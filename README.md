@@ -16,7 +16,17 @@
 - **Repeated frequencies**, unnamed memories and memories to fix, each in its own view.
 - **Spanish and English**, two interface levels (Simple and Pro), light and dark.
 
-## Run it
+## Portable app for Windows (beta)
+
+The portable zip needs no installation: unzip it and open `CHIRP Studio.exe`. Python, CHIRP and every radio driver are inside. It will be published in [Releases](https://github.com/jamm87/chirp-studio/releases); until then you can build it yourself (see below).
+
+- **"Windows protected your PC"**: the app is not signed yet. Press *More info*, then *Run anyway*. With Smart App Control on, Windows will not open it; run it from the source instead.
+- **On a USB stick**: create an empty `portable.txt` next to the program and it keeps its settings beside it, in `Data`.
+- **The cable is not listed**: the download dialog says which driver is missing and where to get it.
+
+## Run it from the source
+
+Use this on macOS and Linux, or to work on the code.
 
 Python 3.10 or newer.
 
@@ -30,7 +40,7 @@ python -m chirp.webui           # opens a desktop window
 python -m chirp.webui --browser # or use it in your browser
 ```
 
-There are no installers yet. How to build them for Windows and macOS is in [docs/webui/DISTRIBUTION.md](docs/webui/DISTRIBUTION.md).
+To build the portable zip yourself: `powershell -ExecutionPolicy Bypass -File packaging/build.ps1`. There is no macOS app yet; the plan is in [docs/webui/DISTRIBUTION.md](docs/webui/DISTRIBUTION.md).
 
 The original CHIRP interface is still here: `python chirpwx.py`.
 

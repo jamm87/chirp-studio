@@ -17,6 +17,7 @@ import builtins
 import gettext
 import logging
 import os
+import sys
 
 LOG = logging.getLogger(__name__)
 
@@ -39,7 +40,52 @@ if not hasattr(builtins, '_'):
     install_i18n()
 
 
+def portable_dir():
+    """Settings folder of a portable copy, or None.
+
+    A packaged app keeps its settings in a Data folder of its own when a
+    portable.txt sits next to the program, so it can live on a USB stick.
+    """
+    if not getattr(sys, 'frozen', False):
+        return None
+    base = os.path.dirname(os.path.abspath(sys.executable))
+    if not os.path.exists(os.path.join(base, 'portable.txt')):
+        return None
+    data = os.path.join(base, 'Data')
+    try:
+        os.makedirs(data, exist_ok=True)
+        probe = os.path.join(data, '.write')
+        with open(probe, 'w'):
+            pass
+        os.remove(probe)
+    except OSError:
+        return None     # read-only place: use the normal settings folder
+    return data
+
+
+def self_test(path):
+    """Write what this copy contains to @path (checks packaged builds)."""
+    import json
+    from chirp import directory
+    from chirp.webui import api
+    from chirp.webui import server
+    from chirp.webui import session
+    directory.import_drivers()
+    s = session.Session()
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'models': len(api.call(s, 'session.models', {})),
+                   'stock': len(s.stock_configs()),
+                   'page': os.path.exists(os.path.join(server.STATIC,
+                                                       'index.html'))}, f)
+    return 0
+
+
 def main(argv=None):
+    data = portable_dir()
+    if data:
+        # Before anything asks for the platform (the log, the settings)
+        from chirp import platform
+        platform.get_platform(data)
     parser = argparse.ArgumentParser(prog='chirp-web',
                                      description='CHIRP (web interface)')
     parser.add_argument('files', nargs='*', help='Files to open')
@@ -55,6 +101,8 @@ def main(argv=None):
     parser.add_argument('--fakes', action='store_true',
                         help='Register fake radios and serial ports')
     parser.add_argument('--lang', help='Force language (ISO code)')
+    parser.add_argument('--self-test', metavar='FILE',
+                        help=argparse.SUPPRESS)
     from chirp import logger
     logger.add_arguments(parser)
     args = parser.parse_args(argv)
@@ -66,6 +114,9 @@ def main(argv=None):
     if args.config_dir:
         os.makedirs(args.config_dir, exist_ok=True)
         config._CONFIG = config.ChirpConfig(args.config_dir)
+
+    if args.self_test:
+        return self_test(args.self_test)
 
     from chirp.webui import app
     return app.run(args)

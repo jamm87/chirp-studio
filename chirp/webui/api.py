@@ -25,6 +25,7 @@ from chirp import directory
 from chirp import errors
 from chirp import import_logic
 from chirp import platform as chirp_platform
+from chirp.webui import cables
 from chirp.webui import document
 from chirp.webui import library
 from chirp.webui import memops
@@ -479,6 +480,11 @@ def settings_set(s, p):
 def radio_ports(s, p):
     return {'ports': radio_io.list_serial_ports(),
             'last_port': s.pref('last_port')}
+
+
+@rpc('radio.cables')
+def radio_cables(s, p):
+    return cables.info()
 
 
 @rpc('radio.prepare')

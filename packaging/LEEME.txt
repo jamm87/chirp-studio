@@ -1,0 +1,61 @@
+CHIRP Studio (beta) - versión portable para Windows
+===================================================
+
+ABRIRLA
+1. Descomprime el .zip entero en una carpeta. No la abras desde dentro del zip.
+2. Abre "CHIRP Studio.exe". No hay que instalar nada.
+
+La primera vez, Windows puede mostrar "Windows protegió su PC", porque la app
+no lleva firma de pago. Comprueba que la has descargado de
+https://github.com/jamm87/chirp-studio y pulsa "Más información" y
+"Ejecutar de todas formas". Si tu equipo tiene activado Control inteligente de
+aplicaciones, no la dejará abrir.
+
+EL CABLE
+Los drivers de las radios ya van incluidos. El del cable USB suele instalarlo
+Windows solo. Si tu cable no aparece, la app te dice qué falta: pulsa Descargar
+y abre "¿No aparece tu cable?".
+
+LLEVARLA EN UN USB
+La app guarda sus ajustes en tu carpeta de usuario (%APPDATA%\CHIRP). Para que
+viajen con ella, crea un archivo vacío llamado portable.txt junto a
+"CHIRP Studio.exe": a partir de ahí los guarda en la carpeta Data, a su lado.
+Al actualizar, copia portable.txt y Data a la carpeta nueva.
+
+BORRARLA
+Borra la carpeta. Si no usabas portable.txt, los ajustes siguen en
+%APPDATA%\CHIRP, que también usa el CHIRP original.
+
+
+CHIRP Studio (beta) - portable version for Windows
+==================================================
+
+OPEN IT
+1. Unzip everything into a folder. Do not run it from inside the zip.
+2. Open "CHIRP Studio.exe". Nothing to install.
+
+The first time, Windows may say "Windows protected your PC", because the app
+has no paid signature. Check that you downloaded it from
+https://github.com/jamm87/chirp-studio, then press "More info" and
+"Run anyway". If Smart App Control is on, Windows will not let it open.
+
+THE CABLE
+The radio drivers are included. Windows usually installs the USB cable driver
+by itself. If your cable is not listed, the app says what is missing: press
+Download and open "Is your cable not listed?".
+
+ON A USB STICK
+Settings are kept in your user folder (%APPDATA%\CHIRP). To carry them along,
+create an empty file called portable.txt next to "CHIRP Studio.exe": from then
+on they are kept in the Data folder beside it. When you update, copy
+portable.txt and Data to the new folder.
+
+REMOVE IT
+Delete the folder. Without portable.txt your settings stay in %APPDATA%\CHIRP,
+which the original CHIRP uses too.
+
+
+LICENCIA / LICENCE
+GNU GPL v3 (COPYING.txt). CHIRP Studio is an unofficial fork of CHIRP
+(https://www.chirpmyradio.com), by Dan Smith KK7DS and the CHIRP contributors.
+Source code: https://github.com/jamm87/chirp-studio

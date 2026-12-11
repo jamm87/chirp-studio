@@ -7,7 +7,7 @@ import { $, esc, ic, logoMark, mhz, bandsText, debounce, slotKey, storage } from
 import { initOverlays, toast, showError, showMenu, closeMenu, closePop, closeModal, modalOpen, clearToasts, announce, menuOpen, confirmDialog } from './ui.js';
 import * as table from './table.js';
 import { openFile, newFile, openStock, saveDoc, exportCsv, closeDoc, setGoDoc } from './files.js';
-import { sessionPicker, downloadFlow, uploadFlow, cancelJob, initJobEvents, jobBanners, models } from './radio.js';
+import { sessionPicker, cableHelp, downloadFlow, uploadFlow, cancelJob, initJobEvents, jobBanners, models } from './radio.js';
 import { renderDetail, initPanelEvents, openDetail, step as panelStep } from './panel.js';
 import { settingsView, initSettingsEvents } from './settings.js';
 import { renderLibrary, initLibraryEvents, loadLibrary, compatibleCount, librarySettings, syncLibrary, listGuide, saveAsList } from './library.js';
@@ -581,6 +581,7 @@ setCommands(() => {
     { g: 'Help', l: 'Prepare a bug report…', i: 'warn', run: () => bugReport() },
     { g: 'Memories', l: 'Identify stored frequencies…', kw: 'recognise guess what is wizard', i: 'search', when: () => s && !s.readonly, run: () => identifyWizard(id) },
     { g: 'View', l: 'Interface: how much to show, sidebar, style…', kw: 'simple pro advanced mode style mono contrast setup', i: 'sliders', run: () => setupDialog() },
+    { g: 'Help', l: 'Cable help', kw: 'usb driver port ch340 prolific ftdi cable', i: 'usb', run: () => cableHelp() },
     { g: 'Help', l: 'Take the tour of the interface', kw: 'onboarding guide help', i: 'help', run: () => startTour() },
     { g: 'Help', l: 'Keyboard shortcuts', i: 'search', run: () => shortcuts() },
     { g: 'Help', l: lang() === 'es' ? 'Interface in English' : 'Interfaz en español', kw: 'language idioma english español', i: 'globe', run: () => setLang(lang() === 'es' ? 'en' : 'es') },
@@ -662,6 +663,7 @@ document.addEventListener('click', async e => {
     case 'help': showMenu(a, [
       { l: 'Take the tour', icon: 'chev', run: () => startTour() },
       { l: 'CHIRP documentation', icon: 'help', run: () => window.open('https://chirpmyradio.com/projects/chirp/wiki', '_blank') },
+      { l: 'Cable help', icon: 'usb', run: () => cableHelp() },
       { l: 'Keyboard shortcuts', icon: 'search', run: () => shortcuts() },
       { l: lang() === 'es' ? 'Interface in English' : 'Interfaz en español', icon: 'globe', run: () => setLang(lang() === 'es' ? 'en' : 'es') },
       { l: 'Supported radios', icon: 'radio', run: () => window.open('https://chirpmyradio.com/projects/chirp/wiki/Supported_Radios', '_blank') },

@@ -32,6 +32,42 @@ LOG = logging.getLogger(__name__)
 FILTERS = ['CHIRP files (*.img;*.csv;*.dat;*.chirp)', 'All files (*.*)']
 
 
+WEBVIEW2_ID = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+WEBVIEW2_URL = 'https://developer.microsoft.com/microsoft-edge/webview2/'
+
+
+def has_webview2():
+    """Is the WebView2 runtime (the window's engine on Windows) there?"""
+    import winreg
+    for root, sub in (
+            (winreg.HKEY_LOCAL_MACHINE,
+             r'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients'),
+            (winreg.HKEY_LOCAL_MACHINE,
+             r'SOFTWARE\Microsoft\EdgeUpdate\Clients'),
+            (winreg.HKEY_CURRENT_USER,
+             r'Software\Microsoft\EdgeUpdate\Clients')):
+        try:
+            with winreg.OpenKey(root, sub + '\\' + WEBVIEW2_ID) as k:
+                if winreg.QueryValueEx(k, 'pv')[0] not in ('', '0.0.0.0'):
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def ask_for_webview2():
+    import ctypes
+    import locale
+    es = (locale.getlocale()[0] or '').lower().startswith(('es', 'span'))
+    text = ('CHIRP Studio necesita Microsoft Edge WebView2, que es gratis y '
+            'falta en este equipo.\n\n¿Abrir la página de descarga?') if es \
+        else ('CHIRP Studio needs Microsoft Edge WebView2, which is free and '
+              'missing on this computer.\n\nOpen the download page?')
+    if ctypes.windll.user32.MessageBoxW(None, text, 'CHIRP Studio',
+                                        0x4 | 0x30) == 6:
+        webbrowser.open(WEBVIEW2_URL)
+
+
 class BrowserHost:
     name = 'browser'
 
@@ -68,7 +104,9 @@ def build(args, host):
             api.call(session, 'file.open', {'path': fn})
         except Exception as e:
             LOG.error('Failed to open %s: %s', fn, e)
-    token = '' if getattr(args, 'no_token', False) else None
+    # --no-token is for development only, never in a packaged app
+    token = '' if getattr(args, 'no_token', False) and \
+        not getattr(sys, 'frozen', False) else None
     server = srv.Server(session, port=args.port, token=token).start()
     return session, server
 
@@ -91,6 +129,9 @@ def run(args):
     except ImportError:
         print('pywebview is not installed; install chirp[web] or run with '
               '--browser', file=sys.stderr)
+        return 1
+    if sys.platform == 'win32' and not has_webview2():
+        ask_for_webview2()
         return 1
     host = PyWebviewHost()
     session, server = build(args, host)

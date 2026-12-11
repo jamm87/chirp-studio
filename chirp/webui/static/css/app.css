@@ -580,6 +580,14 @@ svg.art *{vector-effect:non-scaling-stroke}
 .selall{width:13px;height:13px;margin:0 8px 0 0;vertical-align:-2px;accent-color:var(--accent);cursor:pointer;position:relative}
 .selall::after{content:"";position:absolute;inset:-6px}
 
+/* Cable help under the port list */
+details.cable{margin:-2px 0 12px;font-size:13px}
+.cable summary{cursor:pointer;color:var(--fg2);min-height:24px}
+.cable p,.cable li{line-height:1.5}.cable p{margin:8px 0}
+.cable ol{margin:8px 0;padding-left:22px}.cable .msg p{margin:4px 0 8px}
+.cable-chips{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 20px}
+.cable-chips li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+
 /* Library: empty state, own-list hint, list guide */
 .lib-empty{border:1px dashed var(--line2);border-radius:9px;padding:14px;margin:6px 0 10px;font-size:13px;line-height:1.5}
 .lib-empty p{margin:6px 0 10px;color:var(--fg2)}
