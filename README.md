@@ -18,7 +18,7 @@
 
 ## Portable app for Windows (beta)
 
-The portable zip needs no installation: unzip it and open `CHIRP Studio.exe`. Python, CHIRP and every radio driver are inside. It will be published in [Releases](https://github.com/jamm87/chirp-studio/releases); until then you can build it yourself (see below).
+The portable zip needs no installation: unzip it and open `CHIRP Studio.exe`. Python, CHIRP and every radio driver are inside. Download it from [Releases](https://github.com/jamm87/chirp-studio/releases).
 
 - **"Windows protected your PC"**: the app is not signed yet. Press *More info*, then *Run anyway*. With Smart App Control on, Windows will not open it; run it from the source instead.
 - **On a USB stick**: create an empty `portable.txt` next to the program and it keeps its settings beside it, in `Data`.
