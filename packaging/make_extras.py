@@ -76,7 +76,22 @@ def docs(dest):
 
 
 def check(exe):
-    """The packaged app must hold the same as the source it came from."""
+    """The packaged app must hold the same as the source it came from.
+
+    It runs from a copy marked as downloaded from the Internet, as Windows
+    leaves it for everybody who gets the zip with a browser.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        app = shutil.copytree(os.path.dirname(exe), os.path.join(tmp, 'app'))
+        for folder, _dirs, files in os.walk(app):
+            for name in files:
+                with open(os.path.join(folder, name) + ':Zone.Identifier',
+                          'w') as f:
+                    f.write('[ZoneTransfer]\nZoneId=3\n')
+        compare(os.path.join(app, os.path.basename(exe)))
+
+
+def compare(exe):
     out = []
     for cmd in ([sys.executable, '-m', 'chirp.webui'], [exe]):
         with tempfile.TemporaryDirectory() as tmp:

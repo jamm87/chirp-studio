@@ -18,6 +18,7 @@ Invoke-Checked $py @('packaging\make_extras.py', 'version', 'build\version.txt')
 Invoke-Checked $py @('-m', 'PyInstaller', '--noconfirm', '--clean', '--log-level', 'WARN',
     '--distpath', 'dist', '--workpath', 'build\pyinstaller', 'packaging\chirp-studio.spec')
 $app = 'dist\CHIRP Studio'
+Copy-Item packaging\dotnet.config "$app\CHIRP Studio.exe.config"
 Invoke-Checked $py @('packaging\make_extras.py', 'check', "$app\CHIRP Studio.exe")
 Invoke-Checked $py @('packaging\make_extras.py', 'docs', $app)
 

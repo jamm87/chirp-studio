@@ -22,7 +22,7 @@ import sys
 LOG = logging.getLogger(__name__)
 
 # CHIRP Studio's own version (CHIRP's is chirp.CHIRP_VERSION)
-STUDIO_VERSION = '0.1 beta'
+STUDIO_VERSION = '0.1.1 beta'
 
 
 def install_i18n(lang=None):
@@ -72,9 +72,18 @@ def self_test(path):
     from chirp.webui import session
     directory.import_drivers()
     s = session.Session()
+    window = 'ok'
+    if sys.platform == 'win32':
+        try:
+            # The window's .NET parts, which fail first in a bad package
+            from webview.platforms import edgechromium  # noqa: F401
+            from webview.platforms import winforms  # noqa: F401
+        except Exception as e:
+            window = str(e)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump({'models': len(api.call(s, 'session.models', {})),
                    'stock': len(s.stock_configs()),
+                   'window': window,
                    'page': os.path.exists(os.path.join(server.STATIC,
                                                        'index.html'))}, f)
     return 0
