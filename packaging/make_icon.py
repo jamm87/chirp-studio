@@ -1,4 +1,4 @@
-"""Draw packaging/chirp-studio.ico: the radio mark on black (needs Pillow)."""
+"""Draw packaging/chirp-studio.ico: the radio mark on amber (needs Pillow)."""
 import os
 
 from PIL import Image, ImageDraw
@@ -10,7 +10,7 @@ def draw(size, over=8):
     n = size * over
     im = Image.new('RGBA', (n, n))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, n - 1, n - 1), n * 5.4 / 24, fill='#0a0a0a')
+    d.rounded_rectangle((0, 0, n - 1, n - 1), n * 5.4 / 24, fill='#a85600')
     k = n / 24 * .74
 
     def x(v): return n / 24 * 3.2 + v * k

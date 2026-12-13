@@ -35,7 +35,7 @@ const LEVEL_INFO = {
   pro: ['Pro', 'Everything: your frequency lists and library, public databases, ready-made lists, banks, band plan and automatic edits, every tone field and the developer tools.'],
 };
 const STYLE_INFO = {
-  default: ['Default', 'Black, white and greys. Colour only marks problems.'],
+  default: ['Default', 'Black, white and greys with an amber accent.'],
   contrast: ['High contrast', 'Black text, strong borders and a thicker focus ring.'],
 };
 const BLOCKS = [['lib', 'Frequency library', 'book'], ['src', 'Public databases', 'globe'], ['stock', 'Ready-made lists', 'box'], ['recent', 'Recent files', 'clock'], ['search', 'Search box in the top bar (Ctrl K always works)', 'search']];
