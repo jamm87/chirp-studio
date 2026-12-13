@@ -192,6 +192,18 @@ table.db{border-collapse:separate;border-spacing:0;font-size:13.5px;table-layout
 .row.empty .locbox input{visibility:hidden!important}
 body.has-sel .toasts{bottom:76px}
 /* Room under the last row so the floating selection bar never covers it */
+/* the header scrolls away with the rows; the bar takes no room of its own */
+.tscroll.page{container-type:inline-size;overflow-anchor:none} .t-grid tbody *{scroll-margin-top:80px}
+.t-top{position:sticky;left:0;width:100cqw}
+#t-bar{position:sticky;top:0;left:0;width:100cqw;height:0;z-index:6}
+.t-bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 32px;background:var(--bg);visibility:hidden}
+.stuck .t-bar{visibility:visible}
+.t-bar .btn{flex:none} .t-bar .filter{flex:0 1 240px;border-color:var(--line2)}
+.t-name{display:flex;align-items:center;gap:6px;min-width:0;border-radius:var(--r-icon);color:var(--fg2)} .t-name:hover{color:var(--accent)}
+.t-name b{font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.t-name .dot{background:var(--accent)}
+.tscroll.page .db th{top:40px}
+@container (max-width:640px){.t-bar{padding:0 12px} .t-bar .btn span{display:none} .t-name b{max-width:110px}}
 .tscroll::after{content:"";display:block;height:16px}
 body.has-sel .tscroll::after{height:84px}
 /* problem mark: a 6 px dot drawn inside a 16×24 px button, so it is easy to hit and has a name */

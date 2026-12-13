@@ -46,7 +46,7 @@ const ES = {
   'The first sheet of the workbook could not be read': 'No se pudo leer la primera hoja del libro',
   'This window lost its connection to CHIRP. Restart chirp-web.': 'Esta ventana ha perdido la conexión con CHIRP. Reinicia el programa.',
   'A memory can be in several banks. Click the bank cell to choose.': 'Una memoria puede estar en varios bancos. Haz clic en la celda del banco para elegir.',
-  'Review': 'Revisar',
+  'Back to the top': 'Volver arriba', 'Review': 'Revisar',
   'None of your library entries has coordinates yet, so the area above does the filtering. Add Latitude and Longitude columns to your list to filter by distance.': 'Ninguna entrada de tu biblioteca tiene coordenadas, así que filtra la zona de arriba. Añade columnas Latitud y Longitud a tu lista para filtrar por distancia.',
   'CHIRP collects the debug log, your settings (passwords and tokens removed) and the open radio image into a zip. Nothing is sent: attach the zip to a new issue on chirpmyradio.com.': 'CHIRP reúne en un zip el registro de depuración, tus ajustes (sin contraseñas ni claves) y la imagen de radio abierta. No se envía nada: adjunta el zip a una incidencia nueva en chirpmyradio.com.',
   'What the driver stores for this slot (developer view).': 'Lo que guarda el driver en esta posición (vista de desarrollo).',

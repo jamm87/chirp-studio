@@ -195,12 +195,18 @@ export function issueCounts(d) {
 export function mountTable(el, d, rowPx = 0) {
   const cols = columns(d);
   const view = viewRows(d);
-  ctx = { d, el, cols, view, rowPx, range: [-1, -1] };
+  const shown = `${d.id}|${d.view}|${d.matched ? d.filter : ''}`, other = ctx && ctx.el === el && ctx.shown !== shown;
+  ctx = { d, el, cols, view, rowPx, range: [-1, -1], shown };
   const loc = d.features.memory_bounds;
   ctx.dup = dupes(d);
   const pv = d.view === 'issues' || d.view === 'dupes';
   const total = cols.reduce((a, c) => a + c.w, 48 + 84 + (pv ? 440 : 0));
-  el.innerHTML = `<table class="db" role="grid" aria-rowcount="${view.length}" style="width:max(100%, ${total}px)">
+  const grid = el.querySelector('.t-grid');
+  ctx.grid = grid; ctx.gridTop = grid.offsetTop;
+  // Another filter or view starts at its first memory
+  if (other && el.classList.contains('stuck')) d.scrollTop = grid.offsetTop - BAR;
+  grid.parentElement.style.width = `max(100%, ${total}px)`;
+  grid.innerHTML = `<table class="db" role="grid" aria-rowcount="${view.length}" style="width:max(100%, ${total}px)">
     <colgroup><col style="width:48px"><col style="width:84px">${cols.map(c => `<col data-k="${c.k}" style="width:${c.w}px">${pv && c.k === 'freq' ? '<col style="width:440px">' : ''}`).join('')}<col style="width:auto"></colgroup>
     <thead><tr><th class="c-gut fz"></th><th class="c-loc fz sortable" data-sort="loc" data-help="loc"><input type="checkbox" class="selall" data-act="selall" aria-label="Select every memory shown">#${d.sort?.k === 'loc' ? (d.sort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>
     ${cols.map(c => `<th class="${c.frozen ? 'fz c-freq ' : ''}sortable" data-sort="${c.k}" data-help="${esc(c.k)}"><span class="thi"><span class="tg">${c.g}</span>${esc(c.l)}${d.sort?.k === c.k ? (d.sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="rs" data-resize="${c.k}"></span></th>${pv && c.k === 'freq' ? `<th class="c-probh">${d.view === 'dupes' ? 'Same frequency as' : 'Problem'}</th>` : ''}`).join('')}<th></th></tr></thead>
@@ -213,6 +219,7 @@ export function mountTable(el, d, rowPx = 0) {
   drawRows(true, want);
   el.scrollTop = want;
   if (Math.abs(el.scrollTop - want) > 2) drawRows(true);
+  syncStuck();
   if (d.pendingFocus !== undefined && d.pendingFocus !== null) {
     const s = d.pendingFocus; d.pendingFocus = null;
     const edit = d.pendingEdit; d.pendingEdit = null;
@@ -237,6 +244,22 @@ export function refreshTable() {
   mountTable(ctx.el, ctx.d, rowPx);
   ctx.el.scrollLeft = sl;
 }
+// The whole page scrolls. Once the radio's header has gone, a thin bar and
+// the column names stay at the top, over the rows.
+const BAR = 40, THEAD = 35;
+export function syncStuck(force = false) {
+  if (!ctx || !ctx.grid?.isConnected) return;
+  const { el, grid } = ctx;
+  // A notice in the header above must not push the rows away
+  const grew = grid.offsetTop - ctx.gridTop; ctx.gridTop += grew;
+  if (grew && el.classList.contains('stuck')) el.scrollTop = Math.max(el.scrollTop + grew, grid.offsetTop - BAR);
+  const on = el.scrollTop > 0 && el.scrollTop >= grid.offsetTop - BAR - 1;
+  // Room to stay here when a filter leaves few rows
+  grid.style.minHeight = on ? `${el.clientHeight - BAR}px` : '';
+  if (!force && el.classList.contains('stuck') === on) return;
+  el.classList.toggle('stuck', on);
+  const bar = el.querySelector('#t-bar'); if (bar) bar.inert = !on;
+}
 function measure() {
   const tr = ctx.el.querySelector('tbody tr.row, tbody tr.gap');
   if (tr) ctx.rowPx = tr.getBoundingClientRect().height || 35;
@@ -258,11 +281,12 @@ function syncSelAll() {
 export function drawRows(force = false, top = null) {
   if (!ctx) return;
   const { el, view } = ctx;
+  if (top === null) syncStuck();
   const rowPx = ctx.rowPx || measure();
-  const hdr = 35;
-  const st = top === null ? el.scrollTop : top;
-  const start = Math.max(0, Math.floor((st - hdr) / rowPx) - OVERSCAN);
-  const end = Math.min(view.length, Math.ceil((st + el.clientHeight) / rowPx) + OVERSCAN);
+  const hdr = THEAD;
+  const st = (top === null ? el.scrollTop : top) - ctx.grid.offsetTop;
+  const start = Math.min(view.length, Math.max(0, Math.floor((st - hdr) / rowPx) - OVERSCAN));
+  const end = Math.max(start, Math.min(view.length, Math.ceil((st + el.clientHeight) / rowPx) + OVERSCAN));
   if (!force && start === ctx.range[0] && end === ctx.range[1]) return;
   ctx.range = [start, end];
   const ncol = ctx.cols.length + 3 + (['issues', 'dupes'].includes(ctx.d.view) ? 1 : 0);
@@ -327,8 +351,9 @@ const vIndex = slot => ctx ? ctx.view.findIndex(x => !x.gap && slotKey(x.r.slot)
 function scrollToVi(vi) {
   if (!ctx) return;
   const rowPx = ctx.rowPx || measure();
-  const top = 35 + vi * rowPx, el = ctx.el;
-  if (top < el.scrollTop + 35) el.scrollTop = top - 35;
+  const el = ctx.el, top = ctx.grid.offsetTop + THEAD + vi * rowPx, over = BAR + THEAD;
+  // Going up to the first memory brings the radio's header back
+  if (top < el.scrollTop + over) el.scrollTop = vi ? top - over : 0;
   else if (top + rowPx > el.scrollTop + el.clientHeight) el.scrollTop = top + rowPx - el.clientHeight;
   drawRows();
 }
@@ -671,9 +696,10 @@ export function initTableEvents() {
   main.addEventListener('scroll', e => {
     if (e.target.classList?.contains('tscroll') && ctx) { ctx.d.scrollTop = e.target.scrollTop; drawRows(); }
   }, true);
+  addEventListener('resize', () => { if (ctx?.el.isConnected) drawRows(); });
 
   main.addEventListener('click', e => {
-    if (!ctx || !e.target.closest('.tscroll')) return;
+    if (!ctx || !e.target.closest('.t-grid')) return;
     const d = ctx.d;
     if (e.target.closest('.selall')) { selectShown(d); render('table', 'selbar'); return; }
     const th = e.target.closest('th[data-sort]');
@@ -723,12 +749,12 @@ export function initTableEvents() {
   });
   main.addEventListener('dblclick', e => {
     if (!ctx) return;
-    const td = e.target.closest('.tscroll td[data-k]'); const tr = td && td.closest('tr.row');
+    const td = e.target.closest('.t-grid td[data-k]'); const tr = td && td.closest('tr.row');
     if (td && tr) startEdit(tr.dataset.slot, td.dataset.k);
   });
   main.addEventListener('contextmenu', e => {
     if (!ctx) return;
-    const tr = e.target.closest('.tscroll tr.row');
+    const tr = e.target.closest('.t-grid tr.row');
     if (!tr) return;
     e.preventDefault();
     const r = rowBySlot(ctx.d, tr.dataset.slot);
@@ -772,7 +798,7 @@ export function initTableEvents() {
       moveRows(d, rows, e.key === 'ArrowUp' ? Math.min(...nums) - 1 : Math.max(...nums) + 2).then(() => { if (d.cur) scrollToVi(vIndex(d.cur.slot)); });
       return;
     }
-    if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); moveCursor((e.key === 'PageDown' ? 1 : -1) * Math.max(1, Math.floor(ctx.el.clientHeight / (ctx.rowPx || 35)) - 2), 0); return; }
+    if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); moveCursor((e.key === 'PageDown' ? 1 : -1) * Math.max(1, Math.floor((ctx.el.clientHeight - BAR - THEAD) / (ctx.rowPx || 35)) - 1), 0); return; }
     if (e.key === 'Home' && mod) { e.preventDefault(); const f = ctx.view.find(x => !x.gap); f && focusSlot(f.r.slot, d.cur?.k); return; }
     if (e.key === 'End' && mod) { e.preventDefault(); const f = [...ctx.view].reverse().find(x => !x.gap); f && focusSlot(f.r.slot, d.cur?.k); return; }
     if (!cur) return;
@@ -795,10 +821,10 @@ export function initTableEvents() {
 
   // drag and drop (rows and library entries)
   let drag = null;
-  document.addEventListener('mousedown', e => { const h = e.target.closest('.tscroll .handle'); if (h) h.closest('tr').draggable = true; });
+  document.addEventListener('mousedown', e => { const h = e.target.closest('.t-grid .handle'); if (h) h.closest('tr').draggable = true; });
   document.addEventListener('mouseup', () => setTimeout(() => { if (!drag) $$('tr[draggable="true"]').forEach(t => { t.draggable = false; }); }, 0));
   document.addEventListener('dragstart', e => {
-    const tr = e.target.closest?.('.tscroll tr.row');
+    const tr = e.target.closest?.('.t-grid tr.row');
     const li = e.target.closest?.('.lib-item');
     if (tr && tr.draggable && ctx) {
       const d = ctx.d, r = rowBySlot(d, tr.dataset.slot);
@@ -821,7 +847,7 @@ export function initTableEvents() {
     clearInterval(autoScroll); autoScroll = null;
     if (!sc) { clearDrop(); return; }
     const b = sc.getBoundingClientRect();
-    if (e.clientY < b.top + 50) autoScroll = setInterval(() => { sc.scrollTop -= 18; drawRows(); }, 30);
+    if (e.clientY < b.top + BAR + THEAD + 15) autoScroll = setInterval(() => { sc.scrollTop -= 18; drawRows(); }, 30);
     else if (e.clientY > b.bottom - 40) autoScroll = setInterval(() => { sc.scrollTop += 18; drawRows(); }, 30);
     const tr = e.target.closest('tr.row, tr.gap');
     clearDrop();
@@ -834,7 +860,7 @@ export function initTableEvents() {
   document.addEventListener('drop', e => {
     clearInterval(autoScroll); autoScroll = null;
     if (!drag || !ctx) return;
-    const tr = e.target.closest?.('.tscroll tr.row, .tscroll tr.gap');
+    const tr = e.target.closest?.('.t-grid tr.row, .t-grid tr.gap');
     const dd = drag; drag = null;
     if (!tr) { clearDrop(); return; }
     e.preventDefault();

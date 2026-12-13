@@ -293,7 +293,7 @@ registerPart('main', () => {
 });
 registerPart('head', () => {
   const el = $('#page-head');
-  if (el && S.route.view === 'doc') { el.outerHTML = headHTML(summary(S.route.doc), curDoc()); }
+  if (el && S.route.view === 'doc') { el.outerHTML = headHTML(summary(S.route.doc), curDoc()); drawBar(); }
   else if (S.route.view === 'home') render('main');
 });
 registerPart('home', () => { if (S.route.view === 'home') render('main'); });
@@ -302,6 +302,7 @@ registerPart('viewbar', () => {
   if (!el || S.route.sub !== 'mem') return;
   const fid = document.activeElement?.id;
   el.outerHTML = viewbarHTML(curDoc());
+  drawBar();
   if (fid === 'filterq') { const f = $('#filterq'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
 });
 registerPart('table', () => {
@@ -472,13 +473,33 @@ function viewbarHTML(d) {
   </div>`;
 }
 
+// What stays at hand over the table when the header has scrolled away
+function barHTML(s, d) {
+  const busy = s.busy || Object.values(S.jobs).some(j => j.doc === s.doc);
+  return `<div id="t-bar" inert><div class="t-bar">
+    <button class="t-name" data-act="totop" title="Back to the top">${ic('aup', 15)}<b data-noi18n>${esc(docLabel(s))}</b>${s.modified && !s.live ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>
+    <label class="filter${d.queryError ? ' bad' : ''}" title="${esc(d.queryError || 'Filter. Plain text or CHIRP queries')}">${ic('filter', 15)}<input id="filterq2" placeholder="Filter… e.g. freq<144,148>" value="${esc(d.filter)}" autocomplete="off" aria-label="Filter memories"></label>
+    <span class="spacer"></span>
+    ${s.readonly ? `<button class="btn sm" data-act="copyto" data-menu>${ic('copy', 15)}<span>${d.sel.size ? `Copy ${d.sel.size} selected into a radio` : 'Copy all shown into a radio'}</span></button>` : `
+    ${s.csv || s.live ? '' : `<button class="btn sm" data-act="upload" title="Replace what the radio holds with this: upload (Alt U)" ${busy ? 'disabled' : ''}>${ic('up', 15)}<span>Save to radio</span></button>`}
+    ${s.live ? '' : `<button class="btn sm" data-act="save" title="Save the file on this computer (Ctrl S)" ${busy ? 'disabled' : ''}>${ic('save', 15)}<span>Save file</span></button>`}`}
+  </div></div>`;
+}
+function drawBar() {
+  const el = $('#t-bar'), d = curDoc(); if (!el || !d) return;
+  const inp = $('#filterq2'), had = document.activeElement === inp, at = had && [inp.selectionStart, inp.selectionEnd];
+  el.outerHTML = barHTML(summary(d.id), d);
+  table.syncStuck(true);
+  if (had) { const f = $('#filterq2'); f.focus({ preventScroll: true }); f.setSelectionRange(...at); }
+}
+
 function docView() {
   const s = summary(S.route.doc), d = curDoc();
   if (!s) return homeView();
   if (S.route.sub === 'set') return headHTML(s, d) + `<div class="page-scroll">${settingsView(d)}</div>`;
   if (S.route.sub === 'bank') return headHTML(s, d) + `<div class="page-scroll">${banksView(d)}</div>`;
   if (!d.loaded) return headHTML(s, d) + '<div class="tempty"><span class="spin" style="display:inline-block"></span> Reading memories…</div>';
-  return headHTML(s, d) + viewbarHTML(d) + '<div class="tscroll" tabindex="0" aria-label="Memories"></div>';
+  return `<div class="tscroll page" tabindex="0" aria-label="Memories"><div class="t-in">${barHTML(s, d)}<div class="t-top">${headHTML(s, d)}${viewbarHTML(d)}</div><div class="t-grid"></div></div></div>`;
 }
 
 // ---- filter --------------------------------------------------------------------------
@@ -646,9 +667,10 @@ document.addEventListener('click', async e => {
   const sb = e.target.closest('[data-sact]');
   if (sb) return selAction(sb);
   const a = e.target.closest('[data-act]');
-  if (!a || a.closest('.tscroll')) return;
+  if (!a || a.closest('.t-grid')) return;
   const act = a.dataset.act, d = curDoc();
   switch (act) {
+    case 'totop': { const t = $('#main .tscroll'); t.scrollTop = 0; t.focus({ preventScroll: true }); break; }
     case 'burger': document.body.classList.toggle('side-open'); break;
     case 'session': sessionPicker(); break;
     case 'location': openLocation(); break;
@@ -746,7 +768,7 @@ document.addEventListener('focusin', e => {
   if (e.target.id === 'd-name' && !e.target.parentNode.querySelector('.name-n')) table.nameCounter(e.target, e.target.parentNode);
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'filterq') { const d = curDoc(); d.filter = e.target.value; runFilter(d); }
+  if (e.target.id === 'filterq' || e.target.id === 'filterq2') { const d = curDoc(); d.filter = e.target.value; runFilter(d); }
 });
 
 // CHIRP Studio is an interface on top of CHIRP: say so, and its licence
@@ -807,7 +829,7 @@ document.addEventListener('keydown', e => {
   if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && S.panel?.t === 'detail') { e.preventDefault(); panelStep(docState(S.panel.doc), e.key === 'ArrowDown' ? 1 : -1); return; }
   if (typing) return;
   const d = curDoc();
-  if (d && mod && k === 'z' && !e.target.closest?.('.tscroll')) { e.preventDefault(); e.shiftKey ? table.redo(d) : table.undo(d); return; }
+  if (d && mod && k === 'z' && !e.target.classList?.contains('tscroll')) { e.preventDefault(); e.shiftKey ? table.redo(d) : table.undo(d); return; }
   if (d && mod && k === 'y') { e.preventDefault(); table.redo(d); return; }
   if (e.key === 'Escape' && !menuOpen()) { if (S.panel) { S.panel = null; render('panel', 'side'); } return; }
 });
