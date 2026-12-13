@@ -32,9 +32,9 @@ const STEPS = [
   { sel: '.sesschip', title: 'The radio you are working with', place: 'bottom',
     body: 'Pick the radio you have in your hands for this session. CHIRP uses it to filter the frequency library: you only see frequencies that radio can use (bands, modes, tones, name length). Change it any time here.' },
   { sel: '#side .s-sec', title: 'Your radios', place: 'right', before: needDoc,
-    body: 'The radios you download or open. Under each one, its <b>Memories</b> (and <b>Banks</b> when the radio has them); the gear next to the name opens its <b>Settings</b>. A blue dot means unsaved changes. CSV files, ready-made lists and search results go under <b>Open lists</b>.' },
+    body: 'The radios you read or open. Under each one, its <b>Memories</b> (and <b>Banks</b> when the radio has them); the gear next to the name opens its <b>Settings</b>. A blue dot means unsaved changes. CSV files, ready-made lists and search results go under <b>Open lists</b>.' },
   { sel: '#page-head .actions', title: 'Radio actions, always in view', place: 'bottom', before: needDoc,
-    body: `<b>Download</b> reads the radio over the cable (the radio is not changed). <b>Upload</b> writes it back, after a summary of what will change. <b>Add frequencies</b> brings them from your lists, public databases or ready-made lists. <b>Save</b> keeps the image on disk. Shortcuts: ${K('Alt D')}, ${K('Alt U')}, ${K('Ctrl S')}.` },
+    body: `<b>Read radio</b> brings in what it holds over the cable (the radio does not change). <b>Save to radio</b> writes it back, after a summary of what will change. <b>Add frequencies</b> brings them from your lists, public databases or ready-made lists. <b>Save file</b> keeps it on this computer. Shortcuts: ${K('Alt D')}, ${K('Alt U')}, ${K('Ctrl S')}.` },
   { sel: '#page-head [data-act="auto"]', title: 'Automatic edits', place: 'bottom', before: needDoc,
     body: 'When you type a frequency, CHIRP fills in the repeater offset, tuning step and mode from the band plan (IARU Region 1 in Spain; change it in the ⋯ menu). Each automatic change shows a message with <b>Undo</b>.' },
   { sel: '.tscroll tbody tr.row:not(.empty)', title: 'Each row is a memory', place: 'bottom', before: needDoc,
@@ -55,7 +55,7 @@ const STEPS = [
   { sel: '.top .search', title: 'Everything from the keyboard', place: 'bottom',
     body: `${K(isMac ? '⌘ K' : 'Ctrl K')} opens search and commands: every action, every open radio and every memory by name or frequency.` },
   { title: 'You are ready', center: true,
-    body: `A good start: <b>Download</b> from your radio, add a few frequencies from the library and <b>Upload</b>. Everything can be undone with ${K('Ctrl Z')}.<br><br>
+    body: `A good start: <b>read your radio</b>, add a few frequencies from the library and <b>save to the radio</b>. Everything can be undone with ${K('Ctrl Z')}.<br><br>
       The tour is always under <b>Help › Take the tour</b>, and <b>Help › Keyboard shortcuts</b> lists every shortcut.` },
 ];
 
@@ -63,9 +63,9 @@ const STEPS = [
 const STEPS_ES = [
   { title: 'Bienvenido a CHIRP', body: `Este recorrido corto enseña dónde está todo: unos dos minutos, 14 paradas.<br><br>
       Avanza con ${K('→')} y ${K('←')}, o con los botones. ${K('Esc')} cierra el recorrido; puedes repetirlo desde <b>Tour por la aplicación</b>, abajo a la izquierda.` },
-  { title: 'La radio con la que trabajas', body: 'Elige la radio que tienes en la mano. CHIRP la usa para filtrar: solo ves frecuencias que esa radio puede usar (bandas, modos, tonos, largo del nombre). Al abrir o descargar otra radio, pasa a ser esta automáticamente.' },
-  { title: 'Tus radios', body: 'Las radios que descargas o abres. Debajo de cada una, sus <b>Memorias</b> (y <b>Bancos</b> si la radio los tiene); el engranaje junto al nombre abre sus <b>Ajustes</b>. Un punto azul indica cambios sin guardar. Los CSV, listas de serie y resultados de búsqueda van en <b>Listas abiertas</b>.' },
-  { title: 'Acciones de la radio, siempre a la vista', body: `<b>Descargar</b> lee la radio por el cable (la radio no se modifica). <b>Subir</b> la escribe de nuevo, tras mostrarte qué va a cambiar. <b>Guardar</b> deja la imagen en el disco. <b>Añadir frecuencias</b> las trae de tus listas, de bases públicas o de listas de serie. Atajos: ${K('Alt D')}, ${K('Alt U')}, ${K('Ctrl S')}.` },
+  { title: 'La radio con la que trabajas', body: 'Elige la radio que tienes en la mano. CHIRP la usa para filtrar: solo ves frecuencias que esa radio puede usar (bandas, modos, tonos, largo del nombre). Al abrir o leer otra radio, pasa a ser esta automáticamente.' },
+  { title: 'Tus radios', body: 'Las radios que lees o abres. Debajo de cada una, sus <b>Memorias</b> (y <b>Bancos</b> si la radio los tiene); el engranaje junto al nombre abre sus <b>Ajustes</b>. Un punto azul indica cambios sin guardar. Los CSV, listas de serie y resultados de búsqueda van en <b>Listas abiertas</b>.' },
+  { title: 'Acciones de la radio, siempre a la vista', body: `<b>Leer radio</b> trae lo que tiene por el cable (la radio no cambia). <b>Guardar en la radio</b> lo escribe de vuelta, tras mostrarte qué va a cambiar. <b>Guardar archivo</b> lo deja en este ordenador. <b>Añadir frecuencias</b> las trae de tus listas, de bases públicas o de listas de serie. Atajos: ${K('Alt D')}, ${K('Alt U')}, ${K('Ctrl S')}.` },
   { title: 'Ajustes automáticos', body: 'Al escribir una frecuencia, CHIRP rellena el desplazamiento del repetidor, el paso y el modo según el plan de bandas (IARU Región 1 en España; se cambia en el menú ⋯). Cada cambio automático muestra un aviso con <b>Deshacer</b>.' },
   { title: 'Cada fila es una memoria', body: 'Pasa el ratón por una fila: el asa <b>⋮⋮</b> de la izquierda sirve para arrastrarla a otra posición (las demás se desplazan), y al hacer clic abre todas las acciones: insertar, duplicar, copiar, borrar… El <b>+</b> inserta una memoria debajo.' },
   { title: 'Edita como en una hoja de cálculo', body: `Haz clic en una celda y escribe, o pulsa ${K('Intro')} para editar. ${K('Tab')} y las flechas te mueven. Lo que la radio rechazaría sale subrayado en rojo. ${K('Espacio')} abre todos los campos de la memoria en un panel lateral.` },
@@ -75,7 +75,7 @@ const STEPS_ES = [
   { title: 'Tu biblioteca de frecuencias', body: 'El primero de los tres sitios de donde sacar frecuencias: las listas que mantienes <b>tú</b>: un CSV o Excel, un enlace a uno (se configuran en <b>Ajustes de la biblioteca</b>). Son datos tuyos, no un registro oficial. Arrastra entradas a la tabla o pulsa <b>Añadir</b>; lo que no cabe en tu radio se oculta.' },
   { title: 'Buscar online', body: 'Los otros dos: <b>Bases públicas</b> (RepeaterBook, przemienniki, satélites…) buscadas cerca de ti, y las <b>Listas de serie</b> que trae CHIRP. Los resultados se abren como lista de solo lectura; elige lo que quieras y usa <b>Copiar a una radio</b>.' },
   { title: 'Todo desde el teclado', body: `${K(isMac ? '⌘ K' : 'Ctrl K')} abre la búsqueda y los comandos: todas las acciones, todas las radios abiertas y cada memoria por nombre o frecuencia.` },
-  { title: 'Ya estás listo', body: `Un buen comienzo: <b>Descarga</b> tu radio, añade unas cuantas frecuencias de la biblioteca y <b>Súbela</b>. Todo se puede deshacer con ${K('Ctrl Z')}.<br><br>
+  { title: 'Ya estás listo', body: `Un buen comienzo: <b>lee tu radio</b>, añade unas cuantas frecuencias de la biblioteca y <b>guárdalas en la radio</b>. Todo se puede deshacer con ${K('Ctrl Z')}.<br><br>
       El recorrido está siempre en <b>Ayuda › Hacer el recorrido</b>, y <b>Ayuda › Atajos de teclado</b> lista todos los atajos.` },
 ];
 

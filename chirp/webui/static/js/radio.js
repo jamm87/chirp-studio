@@ -77,7 +77,7 @@ export async function sessionPicker(first = false) {
   const result = await modal(`<div class="modal-h"><h2>Which radio are you working with?</h2>
     <p>CHIRP shows only the library frequencies this radio can use: its bands, modes, tones and name length. You can change it any time from the top bar.</p></div>
     <div class="modal-b">
-      ${ports.length ? `<div class="msg info">${ic('usb', 15)}<span>Cable detected on <b>${esc(ports[0].label)}</b>. Pick the radio and you can download from it straight away.</span></div>` : ''}
+      ${ports.length ? `<div class="msg info">${ic('usb', 15)}<span>Cable detected on <b>${esc(ports[0].label)}</b>. Pick the radio and you can read it straight away.</span></div>` : ''}
       ${cards.length ? `<div class="sess-grid">${cards.map(m => `<button class="sess-card${cur && cur.id === m.id ? ' act' : ''}" data-pick="${esc(m.id)}"><span class="t">${ic('radio', 17)}${esc(m.vendor)} ${esc(m.model)}</span><small>${esc(m.variant || (fromDocs.includes(m) ? 'Open now' : 'Used recently'))}</small></button>`).join('')}</div>` : ''}
       <label class="lib-q" style="margin-bottom:8px">${ic('search', 14)}<input class="mp-q" placeholder="Search ${list.length} supported radios, e.g. UV-5R, Quansheng, FT-60" autofocus></label>
       <div class="picker-list"></div>
@@ -95,7 +95,7 @@ export async function sessionPicker(first = false) {
   await setSessionRadio(result.id);
   if (result.id && ports.length) {
     const m = list.find(x => x.id === result.id);
-    const go = await confirmDialog('Download from the radio now?', `Read all memories and settings from the ${label(m)} on ${ports[0].label}.`, 'Download', { cancel: 'Not now' });
+    const go = await confirmDialog('Read your radio now?', `This brings in the channels and settings of your ${label(m)}. The radio does not change.`, 'Read radio', { cancel: 'Not now' });
     if (go) downloadFlow({ modelId: result.id, port: ports[0].device });
   }
 }
@@ -128,12 +128,12 @@ function steps(text) {
 // ---- prompts --------------------------------------------------------------------
 async function showPrompts(p, op, title) {
   const parts = [];
-  if (p.experimental) parts.push(`<div class="msg warn">${ic('warn', 15)}<div><b>Experimental driver.</b> ${esc(p.experimental)}${op === 'download' ? '<p style="margin:8px 0 0">When the download ends, use <b>Save a copy now</b> on the radio page.</p>' : ''}</div></div>`);
+  if (p.experimental) parts.push(`<div class="msg warn">${ic('warn', 15)}<div><b>Experimental driver.</b> ${esc(p.experimental)}${op === 'download' ? '<p style="margin:8px 0 0">When the reading ends, use <b>Save a copy now</b> on the radio page.</p>' : ''}</div></div>`);
   if (p.info) parts.push(`<div class="prompt-text">${esc(p.info)}</div>`);
   const pre = op === 'download' ? p.pre_download : p.pre_upload;
   if (pre) parts.push(`<p style="margin:12px 0 6px;font-weight:600">Before you start</p>${steps(pre)}`);
   if (!parts.length) return true;
-  return confirmDialog(title, parts.join(''), op === 'download' ? 'Start download' : 'Start upload', { html: true });
+  return confirmDialog(title, parts.join(''), op === 'download' ? 'Start reading' : 'Start saving', { html: true });
 }
 
 // ---- cable help -----------------------------------------------------------------
@@ -194,14 +194,14 @@ export async function downloadFlow(opts = {}) {
   let modelId = opts.modelId || sess?.id || pref('last_model') || null;
   let port = opts.port || ports.last_port || ports.ports[0]?.device || '';
   if (!opts.modelId || !opts.port) {
-    const res = await modal(`<div class="modal-h"><h2>Download from radio</h2><p>Reads every memory and setting. The radio is not changed, and a copy of what was read is kept.</p></div>
+    const res = await modal(`<div class="modal-h"><h2>Read my radio</h2><p>Brings in its channels and settings. Your radio does not change, and a copy of what was read is kept.</p></div>
       <div class="modal-b">
         <div class="field"><label for="dl-port">Cable / port</label><select id="dl-port">${portOptions(ports.ports, port, NO_PORT)}</select></div>
         ${cableBox()}
         <div class="field" style="align-items:start"><span class="flabel">Radio model</span><div><label class="lib-q" style="margin-bottom:6px">${ic('search', 14)}<input class="mp-q" placeholder="Search models"></label><div class="picker-list" style="max-height:30vh"></div></div></div>
         <p class="faint" id="dl-sel" style="margin:6px 0 0;font-size:13px"></p>
       </div>
-      <div class="modal-f"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-go ${!port ? 'disabled' : ''}>${ic('down', 15)}Download</button></div>`,
+      <div class="modal-f"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-go ${!port ? 'disabled' : ''}>${ic('down', 15)}Read radio</button></div>`,
     (el, done) => {
       const sel = el.querySelector('#dl-sel');
       const show = () => { const m = list.find(x => x.id === modelId); sel.innerHTML = m ? `Model: <b>${esc(label(m))}</b>${sess && m.id !== sess.id ? ` <span style="color:var(--warn)">· ${esc('Not the radio you are working with')} (${esc(label(sess))})</span>` : ''}` : 'Pick the radio model.'; };
@@ -217,7 +217,7 @@ export async function downloadFlow(opts = {}) {
   }
   try {
     const prep = await rpc('radio.prepare', { model_id: modelId });
-    if (!await showPrompts(prep.prompts, 'download', `Download from ${prep.vendor} ${prep.model}`)) return;
+    if (!await showPrompts(prep.prompts, 'download', `Read the ${prep.vendor} ${prep.model}`)) return;
     storage.set('recentRadios', [modelId, ...storage.get('recentRadios', []).filter(x => x !== modelId)].slice(0, 6));
     const job = await rpc('radio.download', { model_id: modelId, port });
     S.jobs[job.job_id] = { job_id: job.job_id, kind: 'download', title: `${prep.vendor} ${prep.model}`, pct: 0, msg: 'Connecting…', port };
@@ -244,7 +244,7 @@ export async function uploadFlow(docId) {
     ch.cleared.length ? `<li><b>${ch.cleared.length}</b> ${ch.cleared.length === 1 ? 'memory emptied' : 'memories emptied'}: ${nums(ch.cleared)}</li>` : '',
     changed ? `<li><b>${changed}</b> ${changed === 1 ? 'setting changed' : 'settings changed'}</li>` : '',
   ].filter(Boolean) : [];
-  const res = await modal(`<div class="modal-h"><h2>Upload to radio</h2><p>${esc(s.vendor)} ${esc(s.model)}. This writes the whole image to the radio. What the radio holds now is replaced.</p></div>
+  const res = await modal(`<div class="modal-h"><h2>Save to the radio</h2><p>${esc(s.vendor)} ${esc(s.model)}. Everything the radio holds now is replaced with what you see here.</p></div>
     <div class="modal-b">
       <p class="p-sec">What will change</p>
       ${lines.length ? `<ul class="ul-sum">${lines.join('')}</ul>${ch && !ch.complete ? '<p class="faint" style="font-size:12.5px">Only the most recent edits are listed.</p>' : ''}`
@@ -255,7 +255,7 @@ export async function uploadFlow(docId) {
       ${cableBox()}
       <label class="id-opt"><input type="checkbox" id="ul-backup"${pref('upload_backup', true) === false ? '' : ' checked'}><span><b>Save what the radio holds first</b><br><small class="faint">Reads the whole radio before writing, so it takes longer. If it cannot be read, nothing is written. Untick it if your radio has to be put in clone mode by hand for each transfer.</small></span></label>
     </div>
-    <div class="modal-f"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-go ${ports.ports.length ? '' : 'disabled'}>${ic('up', 15)}Upload</button></div>`,
+    <div class="modal-f"><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-go ${ports.ports.length ? '' : 'disabled'}>${ic('up', 15)}Save to radio</button></div>`,
   (el, done) => {
     mountCableBox(el, el.querySelector('#ul-port'), ports.ports, NO_PORT);
     el.addEventListener('click', e => {
@@ -266,7 +266,7 @@ export async function uploadFlow(docId) {
   if (!res) return;
   try {
     const prep = await rpc('radio.prepare', { doc: docId });
-    if (!await showPrompts(prep.prompts, 'upload', `Upload to ${prep.vendor} ${prep.model}`)) return;
+    if (!await showPrompts(prep.prompts, 'upload', `Save to the ${prep.vendor} ${prep.model}`)) return;
     const job = await rpc('radio.upload', { doc: docId, ...res });
     if (res.backup !== pref('upload_backup', true)) setPref('upload_backup', res.backup);
     S.jobs[job.job_id] = { job_id: job.job_id, kind: 'upload', title: s.title, pct: 0, msg: 'Connecting…', doc: docId };
@@ -300,11 +300,11 @@ export function initJobEvents() {
       toast(`${ic('check', 14)} ${p.count} results from ${esc(j?.title || 'the source')}. Select rows and copy them into a radio.`);
     } else if (p.kind === 'download') {
       goDoc(p.doc.doc);
-      toast(`${ic('check', 14)} Downloaded from ${esc(p.doc.vendor)} ${esc(p.doc.model)}. A copy was kept. Save the image when you are done.`,
+      toast(`${ic('check', 14)} Read from the ${esc(p.doc.vendor)} ${esc(p.doc.model)}. A copy was kept. Save the file when you are done.`,
         { ms: 12000, action: { label: 'Identify frequencies', run: () => import('./identify.js').then(m => m.identifyWizard(p.doc.doc)) } });
     } else {
       const d = docState(p.doc.doc); d.changedSettings.clear();
-      toast(`${ic('check', 14)} Uploaded to ${esc(p.doc.vendor)} ${esc(p.doc.model)}`, { ms: 30000 });
+      toast(`${ic('check', 14)} Saved to the ${esc(p.doc.vendor)} ${esc(p.doc.model)}`, { ms: 30000 });
     }
     render();
   });
@@ -312,8 +312,8 @@ export function initJobEvents() {
     const j = S.jobs[p.job_id]; delete S.jobs[p.job_id];
     render('head', 'home', 'side');
     const q = p.kind === 'query';
-    modal(`<div class="modal-h"><h2>${q ? 'Search failed' : p.kind === 'upload' ? 'Upload failed' : 'Download failed'}</h2></div>
-      <div class="modal-b"><div class="msg err">${ic('err', 15)}<span>${esc(p.error)}</span></div>${p.before_write ? `<p><b>Nothing was written to the radio.</b> What it holds could not be saved first. You can try again, or untick that option in the upload dialog.</p>` : ''}
+    modal(`<div class="modal-h"><h2>${q ? 'Search failed' : p.kind === 'upload' ? 'Could not save to the radio' : 'Could not read the radio'}</h2></div>
+      <div class="modal-b"><div class="msg err">${ic('err', 15)}<span>${esc(p.error)}</span></div>${p.before_write ? `<p><b>Nothing was written to the radio.</b> What it holds could not be saved first. You can try again, or untick that option before saving to the radio.</p>` : ''}
       <p style="color:var(--fg2);line-height:1.5;margin:10px 0 0">${q ? 'Check your internet connection and the search options. Some sources limit how often you can query them.' : 'Check that the radio is on, the volume is up, the cable is fully inserted and the right model and port are selected.'}${p.link ? ` <a href="${esc(p.link)}" target="_blank" rel="noopener">More information</a>` : ''}</p></div>
       <div class="modal-f"><button class="btn ghost" data-x>Close</button>${q ? '' : '<button class="btn ghost" data-cable>Cable help</button>'}${p.kind === 'download' ? '<button class="btn primary" data-retry>Try again</button>' : ''}</div>`,
     (el, done) => el.addEventListener('click', e => { if (e.target.closest('[data-x]')) done(); if (e.target.closest('[data-cable]')) { done(); cableHelp(); } if (e.target.closest('[data-retry]')) { done(); downloadFlow(); } }));
@@ -321,7 +321,7 @@ export function initJobEvents() {
 }
 export function jobBanners(filter = () => true) {
   return Object.values(S.jobs).filter(filter).map(j => `<div class="banner" data-job="${j.job_id}">${ic(j.kind === 'upload' ? 'up' : 'down')}
-    <span><b>${j.kind === 'upload' ? 'Uploading' : j.kind === 'query' ? 'Searching' : 'Downloading'}</b> ${esc(j.title || '')} · <span class="jmsg">${esc(j.msg || '')}</span></span>
+    <span><b>${j.kind === 'upload' ? 'Saving to the radio' : j.kind === 'query' ? 'Searching' : 'Reading your radio'}</b> ${esc(j.title || '')} · <span class="jmsg">${esc(j.msg || '')}</span>${j.kind === 'upload' ? ' · <span>Do not turn it off</span>' : ''}</span>
     <span class="bar"><i style="width:${j.pct || 0}%"></i></span><span class="pct">${Math.round(j.pct || 0)}%</span>
     <button class="btn sm ghost" data-act="canceljob" data-id="${j.job_id}">Cancel</button></div>`).join('');
 }

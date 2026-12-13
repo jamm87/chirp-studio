@@ -62,7 +62,7 @@ export function settingsView(d) {
   const loose = d.settings.children.filter(g => g.kind === 'setting');
   if (loose.length) groups.unshift({ kind: 'group', label: 'General', name: '_', path: '/_', children: loose });
   return `<div class="lib-tools" style="max-width:760px"><label class="lib-q">${ic('search', 14)}<input id="set-q" placeholder="Search settings" aria-label="Search settings" value="${esc(query)}"></label>
-      ${d.changedSettings.size ? `<span class="chip">${d.changedSettings.size} changed · written on the next upload</span>` : ''}</div>
+      ${d.changedSettings.size ? `<span class="chip">${d.changedSettings.size} changed · written when you save to the radio</span>` : ''}</div>
     <div class="set-wrap"><nav class="set-index" aria-label="Setting groups">${groups.filter(g => matches(g, query.toLowerCase())).map((g, i) => `<button data-jump="sg-${i}">${esc(g.label)}</button>`).join('')}</nav>
     <div>${groups.map((g, i) => { const body = renderGroup(d, g, 0); return body ? `<section class="set-grp"><h3 id="sg-${i}">${esc(g.label)}</h3>${body}</section>` : ''; }).join('') || '<p class="faint">No settings match.</p>'}</div></div>`;
 }

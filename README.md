@@ -1,6 +1,6 @@
 # CHIRP Studio
 
-**A new interface for [CHIRP](https://www.chirpmyradio.com), the free software for programming amateur radios.** Download your radio, see what it holds, name its channels, add frequencies from your lists and upload it again.
+**A new interface for [CHIRP](https://www.chirpmyradio.com), the free software for programming amateur radios.** Read your radio, see what it holds, name its channels, add frequencies from your lists and save it again.
 
 > CHIRP Studio is an unofficial fork. Every radio driver, the memory checks, band plans and file formats come from CHIRP, started by Dan Smith (KK7DS) and written by the CHIRP contributors. Problems with a radio driver belong to the [CHIRP project](https://www.chirpmyradio.com/projects/chirp/issues); problems with this interface belong here.
 

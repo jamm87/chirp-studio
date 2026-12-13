@@ -541,7 +541,7 @@ def radio_download(s, p):
 def radio_upload(s, p):
     doc = s.doc(p['doc'])
     if not isinstance(doc.radio, chirp_common.CloneModeRadio):
-        raise UserError(_('Only radio images can be uploaded. Download from '
+        raise UserError(_('Only radio files can be saved to a radio. Read '
                           'the radio first, then paste these memories '
                           'into it.'))
     port = p['port']
@@ -550,7 +550,7 @@ def radio_upload(s, p):
     doc.check_idle()
 
     def run(job):
-        doc.busy = _('Uploading')
+        doc.busy = _('Saving to the radio')
         s.events.publish('doc.changed', {'doc': doc.id,
                                          'modified': doc.modified})
         try:

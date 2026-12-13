@@ -13,7 +13,7 @@ aplicaciones, no la dejará abrir.
 
 EL CABLE
 Los drivers de las radios ya van incluidos. El del cable USB suele instalarlo
-Windows solo. Si tu cable no aparece, la app te dice qué falta: pulsa Descargar
+Windows solo. Si tu cable no aparece, la app te dice qué falta: pulsa Leer mi radio
 y abre "¿No aparece tu cable?".
 
 LLEVARLA EN UN USB
@@ -42,7 +42,7 @@ https://github.com/jamm87/chirp-studio, then press "More info" and
 THE CABLE
 The radio drivers are included. Windows usually installs the USB cable driver
 by itself. If your cable is not listed, the app says what is missing: press
-Download and open "Is your cable not listed?".
+Read my radio and open "Is your cable not listed?".
 
 ON A USB STICK
 Settings are kept in your user folder (%APPDATA%\CHIRP). To carry them along,

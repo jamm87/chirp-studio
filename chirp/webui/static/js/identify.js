@@ -20,7 +20,7 @@ export async function identifyWizard(docId, preselect = null) {
   const d = docState(docId);
   if (!d.loaded) await loadDoc(docId);
   const used = d.rows.filter(r => !r.empty);
-  if (!used.length) return toast('This radio has no memories yet. Download from it first.');
+  if (!used.length) return toast('This radio has no memories yet. Read the radio first.');
   const sel = new Set(preselect && preselect.length ? preselect.map(String) : used.filter(r => !r.extd_number && UNNAMED.test(r.name || '')).map(r => String(r.extd_number || r.number)));
   if (!sel.size && !preselect) used.filter(r => !r.extd_number).forEach(r => sel.add(String(r.number)));
 

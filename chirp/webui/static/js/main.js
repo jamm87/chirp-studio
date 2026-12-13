@@ -48,7 +48,7 @@ function targets(excludeId) {
 }
 async function copyTo(anchor, d, rows) {
   const t = targets(d.id);
-  if (!t.length) return toast('Open or download a radio first, then copy these memories into it.', { kind: 'warn' });
+  if (!t.length) return toast('Read your radio or open a file first, then copy these memories into it.', { kind: 'warn' });
   const used = rows.filter(r => !r.empty);
   if (!used.length) return toast('Select some memories first');
   const run = async target => {
@@ -153,7 +153,7 @@ const clock = t => { const d = new Date(t * 1000), hm = `${String(d.getHours()).
 function docHint(doc) {
   const twins = (S.state?.docs || []).filter(x => !x.csv && !x.readonly && docLabel(x) === docLabel(doc));
   if (doc.csv || doc.readonly || twins.length < 2) return '';
-  const hint = doc.path ? doc.title : doc.downloaded ? tr(`downloaded ${clock(doc.downloaded)}`) : tr('not saved');
+  const hint = doc.path ? doc.title : doc.downloaded ? tr(`read at ${clock(doc.downloaded)}`) : tr('not saved');
   const same = twins.filter(x => (x.path ? x.title : x.downloaded ? clock(x.downloaded) : '') === (doc.path ? doc.title : doc.downloaded ? clock(doc.downloaded) : ''));
   return same.length > 1 ? `${hint} (${same.indexOf(doc) + 1})` : hint;
 }
@@ -231,8 +231,8 @@ registerPart('side', () => {
   const busyOf = doc => doc.busy || Object.values(S.jobs).some(j => j.doc === doc.doc);
   const radios = st.docs.filter(x => !x.csv && !x.readonly), lists = st.docs.filter(x => x.csv || x.readonly);
   let h = `<button class="s-item${S.route.view === 'home' ? ' on' : ''}" data-act="home">${ic('home')}Home</button>
-    <div class="s-sec"><div class="s-label">My radios <button data-menu data-act="newmenu" title="Download from a radio, open or create" aria-label="Download from a radio, open or create">${ic('plus', 14)}</button></div>`;
-  if (!radios.length) h += `<div class="s-empty">Download from your radio or open an image</div>`;
+    <div class="s-sec"><div class="s-label">My radios <button data-menu data-act="newmenu" title="Read a radio, open or create" aria-label="Read a radio, open or create">${ic('plus', 14)}</button></div>`;
+  if (!radios.length) h += `<div class="s-empty">Read your radio or open a file</div>`;
   // A radio: its name (with the settings button) and, underneath, what it holds
   for (const doc of radios) {
     const on = S.route.doc === doc.doc, op = S.open.has(doc.doc) || on;
@@ -350,8 +350,8 @@ const CHIRP_CREDIT = () => `<div class="chirp-credit">${ic('wave', 16)}<span><b>
 // Simple: only your radios, their names and naming them from the databases
 // With no radio open yet: the first step, next to the drawing
 const homeHero = () => `<div class="hero"><div class="hero-t"><h1>Program your radio</h1>
-      <p>Connect your radio with its programming cable and choose <b>Download from radio</b>. This only reads the radio, and a copy of what was read is kept.</p>
-      <div class="actions"><button class="btn primary" data-act="download">${ic('down')}Download from radio</button><button class="btn" data-act="open">${ic('folder')}Open file</button></div></div>
+      <p>Connect your radio with its programming cable and choose <b>Read my radio</b>. Its channels and settings appear here. Your radio does not change, and a copy is kept.</p>
+      <div class="actions"><button class="btn primary" data-act="download">${ic('down')}Read my radio</button><button class="btn" data-act="open">${ic('folder')}Open file</button></div></div>
       <div class="hero-a">${radioArt('front')}${radioArt('left')}</div></div>`;
 
 function homeSimple() {
@@ -362,8 +362,8 @@ function homeSimple() {
       <p>See what each radio holds, give its frequencies a name and let the databases suggest names for the ones you don't recognise.</p></div></div>` : homeHero()}
     ${jobBanners()}
     <div class="home-grid">
-      <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Download from radio</span><small>Read what the radio holds over the cable. The radio is not changed.</small></button>
-      <button class="home-card" data-act="open"><span class="t">${ic('folder', 18)}Open a saved radio</span><small>A radio image (.img) you downloaded before.</small></button>
+      <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Read my radio</span><small>Brings in its channels and settings over the cable. Your radio does not change.</small></button>
+      <button class="home-card" data-act="open"><span class="t">${ic('folder', 18)}Open a saved radio</span><small>A radio file (.img) you saved before.</small></button>
     </div>
     ${radios.length ? `<h2>Open now</h2><div class="list simple-radios" style="margin-bottom:24px">${radios.map(d => { const u = unnamedCount(d.doc), n = docState(d.doc).loaded ? docState(d.doc).rows.filter(r => !r.empty).length : null;
       return `<div class="sr-row"><button data-act="doc" data-id="${d.doc}">${ic('radio', 16)}<span>${esc(docName(d))}</span><small>${n === null ? esc(d.path || 'Not saved yet') : `${n} memories${u ? ` · ${u} without a name` : ''}`}</small></button>
@@ -380,11 +380,11 @@ function homeView() {
   const r = st.session_radio;
   return `<div class="page-scroll"><div class="home">
     ${st.docs.some(x => !x.csv && !x.readonly) ? `<div class="hero small"><div class="hero-t"><h1>Program your radio</h1>
-      <p>${r ? `Working with <b>${esc(r.vendor)} ${esc(r.model)}</b>. ` : ''}Download from the radio to start, or open a saved image or CSV.</p></div></div>`
+      <p>${r ? `Working with <b>${esc(r.vendor)} ${esc(r.model)}</b>. ` : ''}Read your radio to start, or open a saved file.</p></div></div>`
     : homeHero()}
     ${jobBanners()}
     <div class="home-grid">
-      <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Download from radio</span><small>Read memories and settings over the cable. The radio is not changed.</small></button>
+      <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Read my radio</span><small>Brings in its channels and settings over the cable. Your radio does not change.</small></button>
       <button class="home-card" data-act="open"><span class="t">${ic('folder', 18)}Open file</span><small>A radio image (.img) or a CHIRP CSV.</small></button>
       <button class="home-card" data-act="lib"><span class="t">${ic('book', 18)}Frequency library</span><small>Your own frequency lists, filtered for ${r ? esc(r.model) : 'the radio you choose'}.</small></button>
       <button class="home-card" data-act="new"><span class="t">${ic('plus', 18)}New file</span><small>An empty CSV to collect memories and paste into any radio later.</small></button>
@@ -426,12 +426,12 @@ function headHTML(s, d) {
       <span class="status${s.modified && !s.live ? ' mod' : ''}" title="${esc(s.path || '')}">${s.live ? '<span class="dot live"></span>Live radio · each edit is written to the radio straight away, and Undo writes the old value back' : s.modified ? `${ic('save', 13)}Unsaved changes` : s.path ? `${ic('file', 13)}${esc(s.title)}` : 'Not saved yet'}</span></div>
     ${f ? `<div class="props"><span><b>${used}</b> of ${s.slots} memories in use</span><span>Bands <b>${esc(bandsText(f.valid_bands))}</b></span>${f.valid_modes.length ? `<span>Modes <b>${esc(f.valid_modes.slice(0, 6).join(', '))}${f.valid_modes.length > 6 ? '…' : ''}</b></span>` : ''}${f.has.has_name ? `<span>Names up to <b>${f.valid_name_length}</b> characters</span>` : ''}${!s.csv && unnamedCount(s.doc) ? `<span><button class="linkbtn" data-act="view" data-v="unnamed" title="Show the memories without a name"><b>${unnamedCount(s.doc)}</b> without a name</button></span>` : ''}</div>` : '<div class="props">Loading…</div>'}
     ${s.downloaded && !s.path ? `<div class="xfer">${ic('down', 14)}<span>Read from the radio at ${clock(s.downloaded)}, not saved to a file yet.</span><button class="linkbtn" data-act="save">Save a copy now</button></div>` : ''}
-    ${s.radio_copy ? `<div class="xfer">${ic('save', 14)}<span>What the radio held before the upload was saved at ${clock(s.radio_copy.at)}</span><button class="linkbtn" data-act="recent" data-path="${esc(s.radio_copy.path)}" title="${esc(s.radio_copy.path)}">Open that copy</button></div>` : ''}
+    ${s.radio_copy ? `<div class="xfer">${ic('save', 14)}<span>What the radio held before was saved at ${clock(s.radio_copy.at)}</span><button class="linkbtn" data-act="recent" data-path="${esc(s.radio_copy.path)}" title="${esc(s.radio_copy.path)}">Open that copy</button></div>` : ''}
     ${s.uploaded ? `<div class="xfer">${ic('check', 14)}<span>Written to the radio at ${clock(s.uploaded.at)}</span>${s.uploaded.copy ? `<button class="linkbtn" data-act="recent" data-path="${esc(s.uploaded.copy)}" title="${esc(s.uploaded.copy)}">Open the copy that was sent</button>` : ''}</div>` : ''}
     <div class="actions">
-      ${s.csv ? '' : `<button class="btn primary" data-act="download" title="Download from the radio (Alt D)">${ic('down')}Download</button>
-      ${s.live ? '' : `<button class="btn" data-act="upload" title="Upload to the radio (Alt U)" ${busy ? 'disabled' : ''}>${ic('up')}Upload</button>`}`}
-      ${s.live ? '' : `<button class="btn${s.csv ? ' primary' : ''}" data-act="save" title="Save the image (Ctrl S)" ${busy ? 'disabled' : ''}>${ic('save')}Save</button>`}
+      ${s.csv ? '' : `<button class="btn primary" data-act="download" title="Bring in what the radio holds: download (Alt D)">${ic('down')}Read radio</button>
+      ${s.live ? '' : `<button class="btn" data-act="upload" title="Replace what the radio holds with this: upload (Alt U)" ${busy ? 'disabled' : ''}>${ic('up')}Save to radio</button>`}`}
+      ${s.live ? '' : `<button class="btn${s.csv ? ' primary' : ''}" data-act="save" title="Save the file on this computer (Ctrl S)" ${busy ? 'disabled' : ''}>${ic('save')}Save file</button>`}
       ${atLeast('standard') ? `<button class="btn" data-act="addmenu" data-menu title="From your lists, public databases or ready-made lists">${ic('plus')}Add frequencies${ic('chevd', 13)}</button>
       <button class="btn" data-act="identify" title="Guess what the stored frequencies are">${ic('search')}Identify</button>`
       : `<button class="btn" data-act="identify" title="Suggest names from your lists and the channel plans">${ic('search')}Name from the databases</button>`}
@@ -543,7 +543,7 @@ function colMenu(a) {
 }
 function newMenu(a) {
   showMenu(a, [
-    { l: 'Download from radio…', icon: 'down', k: 'Alt D', run: () => downloadFlow() },
+    { l: 'Read my radio…', icon: 'down', k: 'Alt D', run: () => downloadFlow() },
     { l: 'Open file…', icon: 'folder', k: 'Ctrl O', run: () => openFile() },
     { l: 'New empty file', icon: 'plus', k: 'Ctrl N', run: () => newFile() },
     { sep: 1 }, { h: 'Stock configs' },
@@ -563,15 +563,15 @@ async function importInto() {
 setCommands(() => {
   const d = curDoc(), id = S.route.doc, s = id && summary(id);
   const cmds = [
-    { g: 'Radio', l: 'Download from radio', i: 'down', k: 'Alt D', run: () => downloadFlow() },
-    { g: 'Radio', l: 'Upload to radio', i: 'up', k: 'Alt U', when: () => s && !s.csv, run: () => uploadFlow(id) },
+    { g: 'Radio', l: 'Read my radio', kw: 'download descargar import importar leer', i: 'down', k: 'Alt D', run: () => downloadFlow() },
+    { g: 'Radio', l: 'Save to radio', kw: 'upload subir write escribir enviar', i: 'up', k: 'Alt U', when: () => s && !s.csv, run: () => uploadFlow(id) },
     { g: 'Radio', l: 'Choose session radio…', i: 'radio', run: () => sessionPicker() },
     { g: 'Library', l: 'Set my location…', kw: 'where am i area zone near ubicación', i: 'pin', run: () => openLocation() },
     { g: 'Radio', l: `${S.state.auto_edits ? 'Turn off' : 'Turn on'} automatic edits`, i: 'bolt', run: () => toggleAuto() },
     ...S.state.bandplans.map(b => ({ g: 'Band plan', l: `Use ${b.name}`, i: 'map', run: () => setBandplan(b.id) })),
     { g: 'File', l: 'Open file…', i: 'folder', k: 'Ctrl O', run: () => openFile() },
     { g: 'File', l: 'New empty file', i: 'plus', run: () => newFile() },
-    { g: 'File', l: 'Save', i: 'save', k: 'Ctrl S', when: () => !!s && !s.live, run: () => saveDoc(id) },
+    { g: 'File', l: 'Save file', i: 'save', k: 'Ctrl S', when: () => !!s && !s.live, run: () => saveDoc(id) },
     { g: 'File', l: 'Save as…', i: 'save', when: () => !!s && !s.live, run: () => saveDoc(id, true) },
     { g: 'Library', l: 'Save as my list…', kw: 'my list library csv mi lista', i: 'book', when: () => !!s && !s.readonly, run: () => saveAsList(id) },
     { g: 'Library', l: 'Make your list from the template', kw: 'template plantilla csv excel ai llm prompt', i: 'file', run: () => listGuide() },
@@ -760,7 +760,7 @@ async function about() {
     built: 'Basado en CHIRP',
     who: `CHIRP lo empezó Dan Smith (KK7DS) y lo escriben los colaboradores de CHIRP, muchos de ellos radioaficionados que escribieron el driver de su propia radio. Todo lo que habla con una radio viene de CHIRP${info.models ? `: <b>${info.models}</b> modelos de radio` : ''}, además de las comprobaciones de memorias, los planes de bandas, las listas de serie, las consultas a bases de datos en línea y los formatos de imagen y CSV.`,
     adds: '<b>Lo que añade CHIRP Studio</b>: esta interfaz, la biblioteca de frecuencias, Identificar, las búsquedas rápidas cerca de ti y los niveles de interfaz.',
-    bugs: `<b>Dónde informar de un problema.</b> Si una radio no descarga o no sube, o un ajuste sale mal, es el driver de CHIRP de esa radio: informa ${L('https://www.chirpmyradio.com/projects/chirp/issues', 'al proyecto CHIRP')} con un informe de error del menú Ayuda. Los problemas de esta interfaz no son de CHIRP: no los envíes allí, por favor.`,
+    bugs: `<b>Dónde informar de un problema.</b> Si no se puede leer una radio o guardar en ella, o un ajuste sale mal, es el driver de CHIRP de esa radio: informa ${L('https://www.chirpmyradio.com/projects/chirp/issues', 'al proyecto CHIRP')} con un informe de error del menú Ayuda. Los problemas de esta interfaz no son de CHIRP: no los envíes allí, por favor.`,
     lic: `<b>Licencia.</b> Software libre bajo la ${L('https://www.gnu.org/licenses/gpl-3.0.html', 'Licencia Pública General de GNU v3')}, como CHIRP. Puedes usarlo, estudiarlo, compartirlo y modificarlo; si lo compartes, comparte también el código fuente con la misma licencia.`,
     off: `No es una versión oficial del proyecto CHIRP. "CHIRP" es el nombre de ese proyecto y aquí solo se usa para decir sobre qué está construido. ${L('https://www.chirpmyradio.com', 'chirpmyradio.com')} · ${L('https://github.com/kk7ds/chirp', 'código fuente de CHIRP')}`,
     close: 'Cerrar',
@@ -769,7 +769,7 @@ async function about() {
     built: 'Built on CHIRP',
     who: `CHIRP was started by Dan Smith (KK7DS) and is written by the CHIRP contributors, many of them radio amateurs who wrote the driver for their own radio. Everything that talks to a radio comes from CHIRP${info.models ? `: <b>${info.models}</b> radio models` : ''}, plus the memory checks, band plans, ready-made lists, online database queries and the image and CSV formats.`,
     adds: '<b>What CHIRP Studio adds</b>: this interface, the frequency library, Identify, quick searches near you and the interface levels.',
-    bugs: `<b>Where to report a problem.</b> If a radio does not download or upload, or a setting is wrong, that is the radio's CHIRP driver: report it to ${L('https://www.chirpmyradio.com/projects/chirp/issues', 'the CHIRP project')} with a bug report from the Help menu. Problems with this interface are not CHIRP's: please don't report them there.`,
+    bugs: `<b>Where to report a problem.</b> If a radio cannot be read or saved to, or a setting is wrong, that is the radio's CHIRP driver: report it to ${L('https://www.chirpmyradio.com/projects/chirp/issues', 'the CHIRP project')} with a bug report from the Help menu. Problems with this interface are not CHIRP's: please don't report them there.`,
     lic: `<b>Licence.</b> Free software under the ${L('https://www.gnu.org/licenses/gpl-3.0.html', 'GNU General Public License v3')}, like CHIRP. You can use, study, share and change it; if you share it, share the source code too under the same licence.`,
     off: `Not an official release of the CHIRP project. "CHIRP" is the name of that project, used here only to say what this is built on. ${L('https://www.chirpmyradio.com', 'chirpmyradio.com')} · ${L('https://github.com/kk7ds/chirp', 'CHIRP source code')}`,
     close: 'Close',
@@ -785,7 +785,7 @@ async function about() {
 function shortcuts() {
   import('./ui.js').then(({ modal }) => modal(`<div class="modal-h"><h2>Keyboard shortcuts</h2></div><div class="modal-b"><div class="list">
     ${[['Ctrl K', 'Search and commands'], ['Arrows', 'Move between cells'], ['Enter or type', 'Edit the cell'], ['Space', 'Open memory details'], ['Shift + arrows', 'Select rows'], ['Ctrl ↑ / Ctrl ↓', 'Move selected memories'],
-      ['Ctrl C / X / V', 'Copy, cut, paste memories'], ['Delete', 'Delete selected (Shift: shift block up)'], ['Ctrl Z / Ctrl Y', 'Undo / redo'], ['Ctrl S', 'Save'], ['Ctrl G', 'Go to memory'], ['Alt D / Alt U', 'Download / upload'], ['Esc', 'Clear selection, close panels']]
+      ['Ctrl C / X / V', 'Copy, cut, paste memories'], ['Delete', 'Delete selected (Shift: shift block up)'], ['Ctrl Z / Ctrl Y', 'Undo / redo'], ['Ctrl S', 'Save file'], ['Ctrl G', 'Go to memory'], ['Alt D / Alt U', 'Read radio / save to radio'], ['Esc', 'Clear selection, close panels']]
       .map(([k, v]) => `<button style="cursor:default"><kbd>${k}</kbd><span>${v}</span></button>`).join('')}</div></div>
     <div class="modal-f"><button class="btn primary" data-x>Close</button></div>`, (el, done) => el.querySelector('[data-x]').onclick = () => done()));
 }
@@ -836,7 +836,7 @@ function showSplash() {
     <div class="sp-art">${radioArt('oblique')}</div>
     <div class="sp-side">
       <div class="brand sp-brand">${LOGO()}CHIRP<span class="studio">Studio</span></div>
-      <p>The channels of your radio: download them, give them names and upload them again.</p>
+      <p>The channels of your radio: read them, give them names and save them back.</p>
       <span class="grow"></span>
       <dl class="sp-specs"><dt>Version</dt><dd id="sp-ver">…</dd><dt>Built on</dt><dd id="sp-base">CHIRP</dd><dt>Licence</dt><dd>GPL v3</dd></dl>
       <div class="sp-load"><i></i></div>

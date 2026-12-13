@@ -93,7 +93,7 @@ export function renderLibrary(p) {
       const hidL = freqs.filter(e => (pref('device_filter', true) === false || e.status !== 'incompatible') && !locCheck(e, loc).ok).length;
       return `<p class="lib-count" style="margin:0"><b style="color:var(--fg)">${okN}</b> ready to add${hidR || hidL ? ` · hidden: ${[hidR ? `${hidR} that do not fit your radio` : '', hidL ? `${hidL} outside your area` : ''].filter(Boolean).join(', ')}` : ''}</p>
       ${hidR ? `<p class="faint" style="font-size:12.5px;margin:2px 0 0">To see them anyway, turn off <b>Only compatible</b> at the top.</p>` : ''}`; })()}
-    ${!d ? `<div class="msg info">${ic('radio', 15)}<span>Open or download a radio to add these frequencies to it.</span></div>` : ''}
+    ${!d ? `<div class="msg info">${ic('radio', 15)}<span>Read your radio or open a file to add these frequencies to it.</span></div>` : ''}
     <div class="lib-tools"><label class="lib-q">${ic('search', 14)}<input id="lib-q" placeholder="Search name, frequency, tag" value="${esc(L.q)}"></label>
       <select class="sel-sm" id="lib-group" aria-label="Group by">${Object.entries(GROUPS).map(([k, v]) => `<option value="${esc(k)}"${L.group === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
     ${estados.length ? `<div class="tags">${estados.map(t => `<button class="pill ${tagColor(t)}${L.estado === t ? ' on' : ''}" data-estado="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
