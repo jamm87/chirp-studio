@@ -404,7 +404,7 @@ export async function commitEdit(d, slot, patch, opts = {}) {
       // Drivers often report the same frequency twice (receive and transmit)
       const seen = new Set(), errs = res.errors.filter(m => { const f = (m.match(/\d+\.\d+/) || [m])[0]; if (seen.has(f)) return false; seen.add(f); return true; });
       const fx = (res.fixes || [])[0];
-      toast(`${ic('err', 14)} <b>${esc('Not saved:')}</b><br>${errs.map(m => esc(m)).join('<br>')}`, { kind: 'err', scope: 'cell', ms: fx ? 15000 : 9000, ...(fx ? { action: { label: fx.label, run: () => commitEdit(d, slot, { ...patch, ...fx.patch }) } } : {}) });
+      toast(`${ic('err', 14)} <b>${esc('Not saved:')}</b><br>${errs.map(m => esc(tr(m))).join('<br>')}`, { kind: 'err', scope: 'cell', ms: fx ? 15000 : 9000, ...(fx ? { action: { label: fx.label, run: () => commitEdit(d, slot, { ...patch, ...fx.patch }) } } : {}) });
     } else {
       markModified(d);
       if (patch.freq) {
@@ -413,7 +413,7 @@ export async function commitEdit(d, slot, patch, opts = {}) {
       }
       if (res.auto.length) toast(`${ic('bolt', 14)} Automatic edits: ${esc(res.auto.map(fmtAuto).join(', '))}`, { action: { label: 'Undo', run: () => undo(d) } });
       if (patch.name !== undefined && (res.row.name || '').trimEnd() !== String(patch.name).trimEnd()) toast(`${ic('warn', 14)} ${esc(`Saved as "${(res.row.name || '').trimEnd()}": the radio limits the length or the characters of names.`)}`, { kind: 'warn', ms: 9000 });
-      if (res.warnings.length) toast(`${ic('warn', 14)} ${esc(res.warnings.join('; '))}`, { kind: 'warn' });
+      if (res.warnings.length) toast(`${ic('warn', 14)} ${esc(res.warnings.map(tr).join('; '))}`, { kind: 'warn' });
     }
     render('table', 'panel', 'viewbar');
     return res;

@@ -365,11 +365,13 @@ td.editing{padding:0 3px;overflow:visible}
 .selbar .n{padding:0 10px;font-weight:500;white-space:nowrap}
 .selbar button{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:var(--r-pill);white-space:nowrap}
 .selbar button:hover{background:rgba(127,127,127,.25)}
-.toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:calc(100vw - 36px)}
-.toast{display:flex;align-items:center;gap:10px;background:var(--bg-raise);border:1px solid var(--line2);box-shadow:var(--shadow);border-radius:var(--r-ui);padding:9px 12px;font-size:13.5px;max-width:460px;animation:tin .18s ease-out}
-.toast.err{border-color:var(--err)} .toast.warn{border-color:var(--warn)}
-.toast button{color:var(--accent);font-weight:500;white-space:nowrap}
-.toast .x{color:var(--fg3);font-weight:400}
+.toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:10px;align-items:flex-end;max-width:calc(100vw - 36px)}
+.toast{--t:var(--accent);--t-bg:var(--bg-raise);--t-line:var(--accent-line);display:grid;grid-template-columns:22px 1fr auto;column-gap:10px;width:392px;max-width:100%;background:var(--t-bg);border:1px solid var(--t-line);box-shadow:0 8px 28px rgba(0,0,0,.28);border-radius:var(--r-ui);padding:14px 14px 14px 16px;font-size:14px;line-height:20px;animation:tin .18s ease-out}
+.toast.ok{--t:var(--ok);--t-bg:var(--ok-soft);--t-line:var(--ok)} .toast.warn{--t:var(--warn);--t-bg:var(--warn-soft);--t-line:var(--warn)} .toast.err{--t:var(--err);--t-bg:var(--err-soft);--t-line:var(--err)}
+.toast>.ic{color:var(--t)}
+.toast .t-b{min-width:0;overflow-wrap:anywhere;padding-top:1px} .toast b{font-weight:650} .toast p{margin:4px 0 0;color:var(--fg2)}
+.toast .act{grid-column:2;grid-row:2;justify-self:start;margin-top:10px;font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.toast .x{grid-column:3;grid-row:1;align-self:start;color:var(--fg2);padding:3px;border-radius:4px} .toast button:hover{color:var(--t)}
 @keyframes tin{from{transform:translateY(6px);opacity:.3}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 

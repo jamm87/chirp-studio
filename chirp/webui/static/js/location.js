@@ -77,10 +77,33 @@ function countries() {
   return (f && f.options) || ['Spain', 'Portugal', 'France', 'Italy', 'Germany', 'United Kingdom', 'United States'];
 }
 
+// Version 0.1 could save the first country of the list by mistake, next to
+// coordinates that are nowhere near it
+const wrongCountry = l => l.country === 'Albania' && typeof l.lat === 'number' && !(l.lat > 39.5 && l.lat < 42.8 && l.lon > 19 && l.lon < 21.2);
+
+// At start: repair a place saved wrong, and follow the computer when it moves.
+// The position is only read if it was allowed before, so this never asks.
+export async function refreshLocation(review) {
+  const old = pref('location', null);
+  if (!old || !old.on || typeof old.lat !== 'number') return;
+  await libraryReady();
+  let loc = old;
+  if (wrongCountry(old)) loc = { ...old, country: S.state.locale_country || 'Spain', name: nearestPlace(old), zones: [], detected: true };
+  if (loc.detected && navigator.geolocation) {
+    const may = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
+    const at = may?.state === 'granted' && await new Promise(r => navigator.geolocation.getCurrentPosition(p => r({ lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) }), () => r(null), { timeout: 10000 }));
+    if (at && distanceKm(at, loc) > 10) loc = { ...loc, ...at, name: nearestPlace(at), zones: [] };
+  }
+  if (loc === old || pref('location', null) !== old) return;
+  await setPref('location', loc);
+  render('top', 'panel', 'side');
+  toast(`${ic('pin', 14)} Location updated: ${esc(locLabel(loc))}. Check that it is right and pick your area.`, { ms: 12000, action: { label: 'Review', run: review } });
+}
+
 export async function locationDialog() {
   const cur = pref('location', null) || {};
   // Older versions saved the translated name ("España"): find the original
-  const known = countries(), country = [cur.country, S.state.locale_country, 'Spain'].map(n => n && known.find(c => c === n || tr(c) === n)).find(Boolean);
+  const known = countries(), country = [wrongCountry(cur) ? null : cur.country, S.state.locale_country, 'Spain'].map(n => n && known.find(c => c === n || tr(c) === n)).find(Boolean);
   const zones = zonesInLibrary();
   const local = zones.filter(([z]) => !isWide(z));
   const wide = zones.filter(([z]) => isWide(z));
@@ -104,7 +127,7 @@ export async function locationDialog() {
     <div class="modal-f">${cur.on ? '<button class="btn ghost" data-off>Turn off</button>' : ''}<span class="spacer"></span><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-ok>Save location</button></div>`,
   (el, done) => {
     const sel = new Set(cur.zones || []);
-    let detected = !!cur.detected;
+    let found4 = cur.detected ? `${cur.lat},${cur.lon}` : '';
     el.addEventListener('click', e => {
       const z = e.target.closest('[data-zone]');
       if (z) { const v = z.dataset.zone; sel.has(v) ? sel.delete(v) : sel.add(v); z.classList.toggle('on'); z.classList.toggle('blue'); if (!el.querySelector('#loc-name').value && sel.size === 1) el.querySelector('#loc-name').placeholder = v; }
@@ -122,7 +145,7 @@ export async function locationDialog() {
           el.querySelector('#loc-name').value = '';
           await libraryReady();
           if (!el.querySelector('#loc-name').value) el.querySelector('#loc-name').value = nearestPlace(at);
-          detected = true;
+          found4 = `${+at.lat.toFixed(4)},${+at.lon.toFixed(4)}`;
           const had = sel.size;
           sel.clear(); el.querySelectorAll('[data-zone]').forEach(b => b.classList.remove('on', 'blue'));
           msg.textContent = found;
@@ -138,7 +161,7 @@ export async function locationDialog() {
           el.querySelector('#loc-msg').textContent = 'Enter both latitude and longitude, in decimal degrees.'; return;
         }
         if (!sel.size && lat === null) { el.querySelector('#loc-msg').textContent = 'Pick your area or enter coordinates.'; return; }
-        done({ on: true, detected, name: el.querySelector('#loc-name').value.trim(), country: el.querySelector('#loc-country').value, zones: [...sel], wide: el.querySelector('#loc-wide') ? el.querySelector('#loc-wide').checked : true, lat, lon, radius: +el.querySelector('#loc-radius').value });
+        done({ on: true, detected: found4 === `${lat},${lon}`, name: el.querySelector('#loc-name').value.trim(), country: el.querySelector('#loc-country').value, zones: [...sel], wide: el.querySelector('#loc-wide') ? el.querySelector('#loc-wide').checked : true, lat, lon, radius: +el.querySelector('#loc-radius').value });
       }
     });
   }, { cls: 'wide' });

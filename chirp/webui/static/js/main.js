@@ -15,7 +15,7 @@ import { openPalette, setCommands } from './palette.js';
 import { querySource, quickSearch, sourceList, resetSources } from './sources.js';
 import { banksView, initBankEvents, loadBanks } from './banks.js';
 import { startTour, maybeStartTour, setTourHooks, touring } from './tour.js';
-import { locationDialog, locLabel } from './location.js';
+import { locationDialog, locLabel, refreshLocation } from './location.js';
 import { initHelp } from './help.js';
 import { identifyWizard, UNNAMED } from './identify.js';
 import { initI18n, lang, tr } from './i18n.js';
@@ -889,5 +889,6 @@ async function boot() {
     storage.set('pickerShown', true);
     sessionPicker(true).then(firstRun);
   } else firstRun();
+  refreshLocation(openLocation);
 }
 boot();

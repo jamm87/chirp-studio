@@ -20,6 +20,7 @@ const P = {
   aup: '<path d="M12 19V5m-5 5l5-5 5 5"/>', adown: '<path d="M12 5v14m-5-5l5 5 5-5"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', map: '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>',
   sync: '<path d="M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  okc: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>', errx: '<circle cx="12" cy="12" r="8.5"/><path d="M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11.2v5M12 7.7v.5"/>',
   err: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16v.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   dup: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M14 11v6M11 14h6M16 8V4H4v12h4"/>',
   cut: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 4M16 15L6 4"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2"/>',

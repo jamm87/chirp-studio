@@ -7,11 +7,19 @@ import { $, esc, ic } from './util.js';
 // ---- toasts -------------------------------------------------------------
 export function toast(html, opts = {}) {
   const el = document.createElement('div');
-  el.className = 'toast' + (opts.kind ? ' ' + opts.kind : '');
   if (opts.scope) el.dataset.scope = opts.scope;
-  el.innerHTML = `<span>${html}</span>` +
-    (opts.action ? `<button class="act">${esc(opts.action.label)}</button>` : '') +
-    '<button class="x" aria-label="Dismiss">' + ic('x', 14) + '</button>';
+  // An icon at the start of the message says what kind it is
+  const msg = document.createElement('div'); msg.innerHTML = html;
+  const own = msg.firstChild?.nodeName === 'svg' && msg.firstChild;
+  if (own) own.remove();
+  const kind = opts.kind || (own && own.innerHTML.includes('M5 12.5l4.5') ? 'ok' : 'info');
+  const icon = { ok: 'okc', warn: 'warn', err: 'errx' }[kind];
+  if (own) { own.setAttribute('width', 22); own.setAttribute('height', 22); }
+  el.className = 'toast ' + kind;
+  el.setAttribute('data-noi18n', '');
+  el.innerHTML = (icon ? ic(icon, 22) : own ? own.outerHTML : ic('info', 22)) + `<div class="t-b">${toastText(msg)}</div>` +
+    (opts.action ? `<button class="act">${esc(tr(opts.action.label))}</button>` : '') +
+    `<button class="x" aria-label="${esc(tr('Dismiss'))}">` + ic('x', 16) + '</button>';
   if (opts.action) el.querySelector('.act').onclick = () => { opts.action.run(); el.remove(); };
   el.querySelector('.x').onclick = () => el.remove();
   const box = $('#toasts');
@@ -19,6 +27,20 @@ export function toast(html, opts = {}) {
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(() => el.remove(), opts.ms || (opts.action ? 7000 : opts.kind === 'err' ? 9000 : 4000));
   return el;
+}
+// Title and description: the first sentence, and the rest. The text is
+// translated whole, before it is split.
+function toastText(msg) {
+  const w = document.createTreeWalker(msg, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) n.nodeValue = tr(n.nodeValue);
+  const b = msg.firstElementChild;
+  if (b && b.nodeName === 'B' && !msg.firstChild.nodeValue?.trim()) {
+    b.remove();
+    return `<b>${b.innerHTML.replace(/:$/, '')}</b><p>${msg.innerHTML.trim().replace(/^<br>/, '')}</p>`;
+  }
+  const t = msg.innerHTML.trim(), cut = t.match(/^(.{3,90}?[^.\d]\.|[^:]{3,40}:) (?=[\p{Lu}¿«“"\d])/u);
+  return cut ? `<b>${cut[1].replace(/[.:]$/, '')}</b><p>${t.slice(cut[0].length)}</p>` : `<b>${t.replace(/([^.])\.$/, '$1')}</b>`;
 }
 // For screen readers: say something that is only visible elsewhere
 export function announce(text) { const el = $('#live'); if (el) el.textContent = tr(text); }
