@@ -22,7 +22,7 @@ import sys
 LOG = logging.getLogger(__name__)
 
 # CHIRP Studio's own version (CHIRP's is chirp.CHIRP_VERSION)
-STUDIO_VERSION = '0.1.1 beta'
+STUDIO_VERSION = '0.1.2 beta'
 
 
 def install_i18n(lang=None):
