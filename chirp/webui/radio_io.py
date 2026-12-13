@@ -267,9 +267,7 @@ def save_radio_contents(job, port, rclass, conf):
     if not path:
         raise errors.RadioError('The radio was read, but the copy could not '
                                 'be saved to disk')
-    job.pipe.close()
-    job.pipe = None
-    transfer_ended(port)
+    job.release()
     return path
 
 
@@ -308,6 +306,19 @@ class Job:
             except Exception:
                 pass
 
+    def release(self):
+        """Let go of the port. Done before saying a transfer has finished,
+        or the next one could find the port still taken."""
+        pipe, self.pipe = self.pipe, None
+        if pipe is None:
+            return
+        try:
+            pipe.close()
+        except Exception:
+            LOG.exception('Job %s could not close its port', self.id)
+        if self.port:
+            transfer_ended(self.port)
+
     def fail(self, e):
         if self.cancelled:
             LOG.warning('Job %s failed after cancel: %s', self.id, e)
@@ -330,13 +341,7 @@ class Job:
                 LOG.exception('Job %s failed: %s', self.id, e)
                 self.fail(e)
             finally:
-                if self.pipe is not None:
-                    try:
-                        self.pipe.close()
-                    except Exception:
-                        pass
-                    if self.port:
-                        transfer_ended(self.port)
+                self.release()
         self.thread = threading.Thread(target=run, daemon=True,
                                        name='job-%s' % self.id)
         self.thread.start()

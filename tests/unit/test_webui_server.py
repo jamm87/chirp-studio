@@ -349,3 +349,25 @@ def test_settle_waits_after_a_transfer(monkeypatch):
     radio_io.transfer_ended('COM1')
     job.cancelled = True
     assert wait('COM1') < 0.1
+
+
+def test_port_is_free_before_a_transfer_is_announced(monkeypatch):
+    monkeypatch.setattr(radio_io, '_LAST_CLONE', {})
+    closed = []
+
+    class Pipe:
+        def close(self):
+            closed.append(1)
+
+    job = radio_io.Job('download', 'x', None)
+    job.pipe, job.port = Pipe(), 'COM1'
+    seen = []
+
+    def run(job):
+        job.release()
+        seen.append((len(closed), 'COM1' in radio_io._LAST_CLONE, job.pipe))
+
+    job.start(run)
+    job.thread.join(5)
+    assert seen == [(1, True, None)]
+    assert len(closed) == 1     # not closed again at the end

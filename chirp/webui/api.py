@@ -530,6 +530,7 @@ def radio_download(s, p):
             doc = document.Document(
                 radio, None, title=sessmod.default_filename(radio))
             radio_io.make_backup(radio, 'download', s.conf)
+            job.release()
         doc.downloaded = time.time()
         s.set_pref('last_port', port)
         s.set_pref('last_model', p['model_id'])
@@ -581,6 +582,7 @@ def radio_upload(s, p):
                 doc.radio.set_pipe(job.pipe)
                 doc.radio.status_fn = job.status
                 doc.radio.sync_out()
+            job.release()
             s.set_pref('last_port', port)
             if not job.cancelled:
                 doc.uploaded = {'at': time.time(), 'copy': copy}
