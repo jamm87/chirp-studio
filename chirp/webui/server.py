@@ -36,6 +36,7 @@ LOG = logging.getLogger(__name__)
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 mimetypes.add_type('text/javascript', '.js')
 mimetypes.add_type('text/css', '.css')
+mimetypes.add_type('font/woff2', '.woff2')
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' "
        "'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
        "frame-src 'self' about:; object-src 'none'; base-uri 'none'; "

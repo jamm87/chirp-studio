@@ -113,7 +113,7 @@ table.setExtraRowItems((d, r, rows) => {
 
 // ---- theme / density ---------------------------------------------------------
 function applyTheme() {
-  const t = pref('theme', 'system');
+  const t = pref('theme', 'dark');
   if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   document.documentElement.dataset.density = pref('density', 'comfortable');
   applyInterface();
@@ -121,7 +121,7 @@ function applyTheme() {
 async function setLang(l) { await setPref('lang', l); location.reload(); }
 async function cycleTheme() {
   const order = ['system', 'light', 'dark'];
-  const next = order[(order.indexOf(pref('theme', 'system')) + 1) % 3];
+  const next = order[(order.indexOf(pref('theme', 'dark')) + 1) % 3];
   await setPref('theme', next); applyTheme();
   toast(`Theme: ${next === 'system' ? 'follow system' : next}`);
 }
@@ -214,9 +214,9 @@ registerPart('top', () => {
   $('#top').innerHTML = `<button class="iconbtn burger" data-act="burger" aria-label="Menu">${ic('menu', 18)}</button>
     <div class="brand" title="CHIRP Studio: a new interface for CHIRP"><span class="logo">${logoMark(17)}</span>CHIRP<span class="studio">Studio</span></div>
     <button class="sesschip${r ? '' : ' none'}" data-act="session" title="The radio you are working with. The library shows only frequencies it can use.">
-      ${ic('radio', 14)}<span class="lbl">Working with</span><b style="font-weight:550">${r ? esc(r.vendor + ' ' + r.model) : 'Choose radio'}</b>${ic('chevd', 13)}</button>
+      ${ic('radio', 14)}<span class="lbl">Working with</span><b style="font-weight:500">${r ? esc(r.vendor + ' ' + r.model) : 'Choose radio'}</b>${ic('chevd', 13)}</button>
     <button class="sesschip${locLabel() ? '' : ' none'}" data-act="location" title="Where you are. The library shows only frequencies for your area.">
-      ${ic('pin', 14)}<span class="lbl">Near</span><b style="font-weight:550">${esc(locLabel() || 'Set location')}</b>${ic('chevd', 13)}</button>
+      ${ic('pin', 14)}<span class="lbl">Near</span><b style="font-weight:500">${esc(locLabel() || 'Set location')}</b>${ic('chevd', 13)}</button>
     ${atLeast('standard') ? '' : '<span hidden>'}<button class="switch devswitch" role="switch" aria-checked="${pref('device_filter', true) !== false}" data-act="devfilter" title="On: online searches, results and the library show only what your radio can use. Off: show everything.">${ic('radio', 15)}Only compatible<span class="tr"></span></button>${atLeast('standard') ? '' : '</span>'}
     <span class="spacer"></span>
     ${block('search') ? '' : '<span hidden>'}<button class="search" data-act="palette">${ic('search', 14)}<span>Search and commands</span><kbd>Ctrl K</kbd></button>${block('search') ? '' : '</span>'}
@@ -348,18 +348,23 @@ function unnamedCount(id) {
 const CHIRP_CREDIT = () => `<div class="chirp-credit">${ic('wave', 16)}<span><b>Built on CHIRP.</b> Every radio driver, the memory checks, band plans, ready-made lists and file formats come from CHIRP, the free radio programming software by Dan Smith and the CHIRP contributors. <button class="linkbtn" data-act="about">About CHIRP Studio and CHIRP</button></span></div>`;
 
 // Simple: only your radios, their names and naming them from the databases
+// With no radio open yet: the first step, next to the drawing
+const homeHero = () => `<div class="hero"><div class="hero-t"><h1>Program your radio</h1>
+      <p>Connect your radio with its programming cable and choose <b>Download from radio</b>. This only reads the radio, and a copy of what was read is kept.</p>
+      <div class="actions"><button class="btn primary" data-act="download">${ic('down')}Download from radio</button><button class="btn" data-act="open">${ic('folder')}Open file</button></div></div>
+      <div class="hero-a">${radioArt('front')}${radioArt('left')}</div></div>`;
+
 function homeSimple() {
   const st = S.state;
   const radios = st.docs.filter(x => !x.csv && !x.readonly);
   return `<div class="page-scroll"><div class="home">
-    <div class="crumbs">Home</div><h1>Your radios</h1>
-    <p class="props">See what each radio holds, give its frequencies a name and let the databases suggest names for the ones you don't recognise.</p>
+    ${radios.length ? `<div class="hero small"><div class="hero-t"><h1>Your radios</h1>
+      <p>See what each radio holds, give its frequencies a name and let the databases suggest names for the ones you don't recognise.</p></div></div>` : homeHero()}
     ${jobBanners()}
     <div class="home-grid">
       <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Download from radio</span><small>Read what the radio holds over the cable. The radio is not changed.</small></button>
       <button class="home-card" data-act="open"><span class="t">${ic('folder', 18)}Open a saved radio</span><small>A radio image (.img) you downloaded before.</small></button>
     </div>
-    ${radios.length ? '' : `<div class="home-art">${radioArt('front')}${radioArt('left')}${radioArt('oblique')}<p>Connect your radio with its programming cable and choose <b>Download from radio</b>. This only reads the radio, and a copy of what was read is kept.</p></div>`}
     ${radios.length ? `<h2>Open now</h2><div class="list simple-radios" style="margin-bottom:24px">${radios.map(d => { const u = unnamedCount(d.doc), n = docState(d.doc).loaded ? docState(d.doc).rows.filter(r => !r.empty).length : null;
       return `<div class="sr-row"><button data-act="doc" data-id="${d.doc}">${ic('radio', 16)}<span>${esc(docName(d))}</span><small>${n === null ? esc(d.path || 'Not saved yet') : `${n} memories${u ? ` · ${u} without a name` : ''}`}</small></button>
         <button class="btn sm${u ? ' primary' : ''}" data-act="identifydoc" data-id="${d.doc}" title="Suggest names from your lists and the channel plans">${ic('search', 14)}${u ? `Name ${u}` : 'Check names'}</button></div>`; }).join('')}</div>` : ''}
@@ -374,8 +379,9 @@ function homeView() {
   const st = S.state;
   const r = st.session_radio;
   return `<div class="page-scroll"><div class="home">
-    <div class="crumbs">Home</div><h1>Program your radio</h1>
-    <p class="props">${r ? `Working with <b>${esc(r.vendor)} ${esc(r.model)}</b>. ` : ''}Download from the radio to start, or open a saved image or CSV.</p>
+    ${st.docs.some(x => !x.csv && !x.readonly) ? `<div class="hero small"><div class="hero-t"><h1>Program your radio</h1>
+      <p>${r ? `Working with <b>${esc(r.vendor)} ${esc(r.model)}</b>. ` : ''}Download from the radio to start, or open a saved image or CSV.</p></div></div>`
+    : homeHero()}
     ${jobBanners()}
     <div class="home-grid">
       <button class="home-card" data-act="download"><span class="t">${ic('down', 18)}Download from radio</span><small>Read memories and settings over the cable. The radio is not changed.</small></button>
@@ -383,7 +389,6 @@ function homeView() {
       <button class="home-card" data-act="lib"><span class="t">${ic('book', 18)}Frequency library</span><small>Your own frequency lists, filtered for ${r ? esc(r.model) : 'the radio you choose'}.</small></button>
       <button class="home-card" data-act="new"><span class="t">${ic('plus', 18)}New file</span><small>An empty CSV to collect memories and paste into any radio later.</small></button>
     </div>
-    ${st.docs.some(x => !x.csv && !x.readonly) ? '' : `<div class="home-art">${radioArt('front')}${radioArt('left')}${radioArt('oblique')}<p>Connect your radio with its programming cable and choose <b>Download from radio</b>. This only reads the radio, and a copy of what was read is kept.</p></div>`}
     ${st.docs.length ? `<h2>Open now</h2><div class="list" style="margin-bottom:24px">${st.docs.map(d => `<button data-act="doc" data-id="${d.doc}">${ic(d.csv ? 'file' : 'radio', 16)}<span>${esc(d.csv ? d.title : docName(d))}</span><small>${esc(d.path || 'Not saved yet')}</small></button>`).join('')}</div>` : ''}
     ${st.recent.length ? `<h2>Recent files</h2><div class="list" style="margin-bottom:24px">${st.recent.map(p => `<button data-act="recent" data-path="${esc(p)}" aria-label="${esc(p.split(/[\\/]/).pop())}" aria-description="${esc(p)}">${ic('clock', 16)}<span>${esc(p.split(/[\\/]/).pop())}</span><small>${esc(p)}</small></button>`).join('')}</div>` : ''}
     ${atLeast('standard') ? `<h2>Where frequencies come from</h2>
