@@ -230,8 +230,22 @@ def make_backup(radio, backup_type, conf):
 
 # ---- jobs (clone.py CloneThread) ------------------------------------------
 
-# Some radios restart after a clone: let them settle before talking again
-SETTLE_S = 3
+# Some radios restart after a clone and do not answer meanwhile. A Baofeng
+# K5-Plus needs between 2.5 and 3 seconds.
+SETTLE_S = 5
+_LAST_CLONE = {}        # port -> when its last transfer ended
+
+
+def settle(job, port):
+    """Wait until the radio on @port can answer again after a transfer."""
+    until = _LAST_CLONE.get(port, -SETTLE_S) + SETTLE_S
+    while time.monotonic() < until and not job.cancelled:
+        time.sleep(0.1)
+
+
+def transfer_ended(port):
+    if port not in FAKE_PORTS:
+        _LAST_CLONE[port] = time.monotonic()
 
 
 def save_radio_contents(job, port, rclass, conf):
@@ -240,9 +254,10 @@ def save_radio_contents(job, port, rclass, conf):
     Raises if anything goes wrong, so that a caller about to write to the
     radio stops first. Returns None only if the job was cancelled.
     """
-    job.pipe = open_serial(port, rclass)
+    settle(job, port)
     if job.cancelled:
         return None
+    job.pipe = open_serial(port, rclass)
     radio = rclass(job.pipe)
     radio.status_fn = job.status
     radio.sync_in()
@@ -254,7 +269,7 @@ def save_radio_contents(job, port, rclass, conf):
                                 'be saved to disk')
     job.pipe.close()
     job.pipe = None
-    time.sleep(SETTLE_S)
+    transfer_ended(port)
     return path
 
 
@@ -266,6 +281,7 @@ class Job:
         self.events = events
         self.cancelled = False
         self.pipe = None
+        self.port = None        # set for transfers that use the cable
         self.thread = None
         self._last = 0
         self.stage = None       # shown instead of the driver's message
@@ -319,6 +335,8 @@ class Job:
                         self.pipe.close()
                     except Exception:
                         pass
+                    if self.port:
+                        transfer_ended(self.port)
         self.thread = threading.Thread(target=run, daemon=True,
                                        name='job-%s' % self.id)
         self.thread.start()

@@ -329,3 +329,23 @@ def test_filter_errors_are_explained():
             assert want in str(e), (q, str(e))
         else:
             assert q == 'foo=1'     # no used memory to look at
+
+
+def test_settle_waits_after_a_transfer(monkeypatch):
+    """A radio that restarts after a transfer gets time to come back"""
+    monkeypatch.setattr(radio_io, 'SETTLE_S', 0.4)
+    monkeypatch.setattr(radio_io, '_LAST_CLONE', {})
+    job = radio_io.Job('download', 'x', None)
+
+    def wait(port):
+        t = time.monotonic()
+        radio_io.settle(job, port)
+        return time.monotonic() - t
+
+    assert wait('COM1') < 0.1
+    radio_io.transfer_ended('COM1')
+    assert wait('COM2') < 0.1
+    assert wait('COM1') >= 0.3
+    radio_io.transfer_ended('COM1')
+    job.cancelled = True
+    assert wait('COM1') < 0.1

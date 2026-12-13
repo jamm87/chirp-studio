@@ -507,6 +507,10 @@ def radio_download(s, p):
     s.jobs[job.id] = job
 
     def run(job):
+        job.port = port
+        radio_io.settle(job, port)
+        if job.cancelled:
+            return
         job.pipe = radio_io.open_serial(port, rclass)
         cls = rclass
         try:
@@ -550,6 +554,7 @@ def radio_upload(s, p):
     doc.check_idle()
 
     def run(job):
+        job.port = port
         doc.busy = _('Saving to the radio')
         s.events.publish('doc.changed', {'doc': doc.id,
                                          'modified': doc.modified})
@@ -568,6 +573,7 @@ def radio_upload(s, p):
                 doc.radio_copy = {'at': time.time(), 'path': path}
                 job.before_write = False
                 job.stage = 'Step 2 of 2: writing to the radio'
+            radio_io.settle(job, port)
             job.pipe = radio_io.open_serial(port, doc.radio.__class__)
             if job.cancelled:
                 return
