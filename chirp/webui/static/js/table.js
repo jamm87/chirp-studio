@@ -280,9 +280,9 @@ function rowHTML(x, vi) {
   const ncol = cols.length + 1;
   if (x.gap) {
     return `<tr class="gap" data-gap="${x.from}" data-vi="${vi}"><td class="c-gut fz"></td><td colspan="${ncol + 1}"><div class="gapin">
-      <span>Empty #${x.from}–#${x.to} · ${x.count} free</span>
-      <button data-act="gapadd" data-slot="${x.from}">${ic('plus', 13)} New memory in #${x.from}</button>
-      <button data-act="expand">Show every slot</button></div></td></tr>`;
+      <span>${esc(tr(`Empty #${x.from}–#${x.to} · ${x.count} free`))}</span>
+      <button data-act="gapadd" data-slot="${x.from}">${ic('plus', 13)} ${esc(tr(`New memory in #${x.from}`))}</button>
+      <button data-act="expand">${esc(tr('Show every slot'))}</button></div></td></tr>`;
   }
   const r = x.r, slot = slotKey(r.slot);
   const sel = d.sel.has(slot), cur = d.cur && slotKey(d.cur.slot) === slot;

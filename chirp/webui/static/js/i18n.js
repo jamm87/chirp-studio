@@ -23,7 +23,7 @@ const ES = {
   'Everything: your frequency lists and library, public databases, ready-made lists, banks, band plan and automatic edits, every tone field and the developer tools.': 'Todo: tus listas y la biblioteca de frecuencias, bases públicas, listas de serie, bancos, plan de bandas y ediciones automáticas, todos los campos de tono y las herramientas de desarrollo.',
   'None of these costs anything: they only change how much the screen shows. Your memories keep every field either way.': 'Ninguno cuesta nada: solo cambian cuánto se ve en pantalla. Tus memorias conservan todos los campos igualmente.',
   'Search box in the top bar (Ctrl K always works)': 'Buscador de la barra superior (Ctrl K funciona siempre)', 'Recent files': 'Archivos recientes', 'High contrast': 'Alto contraste',
-  'Soft greys and an amber accent, like a radio display.': 'Grises suaves y acento ámbar, como la pantalla de una radio.',
+  'Black, white and greys. Colour only marks problems.': 'Negro, blanco y grises. El color solo señala problemas.',
   'Black text, strong borders and a thicker focus ring.': 'Texto negro, bordes marcados y un foco más grueso.',
   'Set my location next, so public databases search around me': 'Indicar mi ubicación a continuación, para que las bases públicas busquen a mi alrededor',
   'Skip, use Pro': 'Omitir, usar Pro', 'Start': 'Empezar',
@@ -315,6 +315,10 @@ const ES = {
 
 // Texts built from values: [regex, replacement]
 const ES_RX = [
+  [/^Empty #(\d+)–#(\d+) · (\d+) free$/, 'Vacías #$1–#$2 · $3 libres'],
+  [/^New memory in #(\d+)$/, 'Memoria nueva en la #$1'],
+  [/^Found \(±(\d+) m\)$/, 'Encontrada (±$1 m)'],
+  [/^Found \(±(\d+) m\)\. Check the place and pick your area again\.$/, 'Encontrada (±$1 m). Revisa el lugar y vuelve a elegir tu zona.'],
   [/^Saved (\d+) memories as a list and added it to the library\.$/, 'Guardadas $1 memorias como lista y añadida a la biblioteca.'],
   [/^Updated (\d+) entries$/, 'Actualizadas $1 entradas'],
   [/^What the radio held before the upload was saved at (.*)$/, 'Lo que tenía la radio antes de subir se guardó a las $1'],

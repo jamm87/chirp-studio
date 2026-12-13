@@ -29,7 +29,7 @@ export function renderDetail(p) {
     const dis = x.mutable === false ? 'disabled' : '';
     let ctl;
     if (x.type === 'bool') ctl = `<input type="checkbox" id="${id}" data-x="${esc(name)}" ${x.value ? 'checked' : ''} ${dis}>`;
-    else if (x.type === 'list') ctl = `<select id="${id}" data-x="${esc(name)}" ${dis}>${(x.options || []).map(o => `<option${o === x.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    else if (x.type === 'list') ctl = `<select id="${id}" data-x="${esc(name)}" ${dis}>${(x.options || []).map(o => `<option value="${esc(o)}"${o === x.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     else ctl = `<input id="${id}" data-x="${esc(name)}" value="${esc(x.value ?? '')}" ${dis} ${x.type === 'int' ? `type="number" min="${x.min ?? ''}" max="${x.max ?? ''}"` : ''}>`;
     extras += `<div class="prop"><label for="${id}" data-help="x:${esc(name)}">${esc(x.label)}</label>${ctl}</div>`;
   }

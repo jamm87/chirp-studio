@@ -9,6 +9,7 @@
 import { S, render, pref, setPref } from './store.js';
 import { esc, ic } from './util.js';
 import { modal, toast } from './ui.js';
+import { tr } from './i18n.js';
 
 // Zones like "Nacional", "Global" or "Madrid/Nacional" cover the whole country
 const WIDE = /(^|[\s/])(nacional|national|global|world|worldwide|mundial|internacional|international|todas?|all)($|[\s/])/i;
@@ -24,6 +25,23 @@ export function distanceKm(a, b) {
   const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// The town names come from the library, which may still be loading
+async function libraryReady() {
+  if (!S.lib.entries) await import('./library.js').then(m => m.loadLibrary()).catch(() => {});
+  for (let i = 0; i < 100 && S.lib.loading; i++) await new Promise(r => setTimeout(r, 100));
+}
+
+// The nearest library entry that says which town it is in
+export function nearestPlace(at, max = 30) {
+  let best = null, min = max;
+  for (const e of S.lib.entries || []) {
+    if (!e.place || e.lat === null || e.lat === undefined) continue;
+    const d = distanceKm(at, e);
+    if (d <= min) { min = d; best = e.place; }
+  }
+  return best ? best.replace(/ \(.*\)$/, '') : '';
 }
 
 // {ok, reason?, near?}
@@ -61,6 +79,8 @@ function countries() {
 
 export async function locationDialog() {
   const cur = pref('location', null) || {};
+  // Older versions saved the translated name ("España"): find the original
+  const known = countries(), country = [cur.country, S.state.locale_country, 'Spain'].map(n => n && known.find(c => c === n || tr(c) === n)).find(Boolean);
   const zones = zonesInLibrary();
   const local = zones.filter(([z]) => !isWide(z));
   const wide = zones.filter(([z]) => isWide(z));
@@ -69,7 +89,7 @@ export async function locationDialog() {
       <p>CHIRP shows the library frequencies for your area, so you only add what you can actually hear or use from there.</p></div>
     <div class="modal-b">
       <div class="field"><label for="loc-name">Place</label><input id="loc-name" value="${esc(cur.name || '')}" placeholder="e.g. Madrid"></div>
-      <div class="field"><label for="loc-country">Country</label><select id="loc-country">${countries().map(c => `<option${c === (cur.country || S.state.locale_country || 'Spain') ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label for="loc-country">Country</label><select id="loc-country">${known.map(c => `<option value="${esc(c)}"${c === country ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
       ${local.length ? `<div class="field" style="align-items:start"><label>Your area</label><div>
         <div class="tags" style="margin:0">${local.map(([z, n]) => `<button type="button" class="pill${(cur.zones || []).includes(z) ? ' blue on' : ''}" data-zone="${esc(z)}">${esc(z)} · ${n}</button>`).join('')}</div>
         <div class="faint" style="font-size:12px;margin-top:4px">Zones from the Zone column of your lists. Pick the ones you are in or can reach.</div></div></div>` : ''}
@@ -84,6 +104,7 @@ export async function locationDialog() {
     <div class="modal-f">${cur.on ? '<button class="btn ghost" data-off>Turn off</button>' : ''}<span class="spacer"></span><button class="btn ghost" data-x>Cancel</button><button class="btn primary" data-ok>Save location</button></div>`,
   (el, done) => {
     const sel = new Set(cur.zones || []);
+    let detected = !!cur.detected;
     el.addEventListener('click', e => {
       const z = e.target.closest('[data-zone]');
       if (z) { const v = z.dataset.zone; sel.has(v) ? sel.delete(v) : sel.add(v); z.classList.toggle('on'); z.classList.toggle('blue'); if (!el.querySelector('#loc-name').value && sel.size === 1) el.querySelector('#loc-name').placeholder = v; }
@@ -91,10 +112,21 @@ export async function locationDialog() {
         const msg = el.querySelector('#loc-msg');
         if (!navigator.geolocation) { msg.textContent = 'Not available here. Type the coordinates.'; return; }
         msg.textContent = 'Locating…';
-        navigator.geolocation.getCurrentPosition(p => {
+        navigator.geolocation.getCurrentPosition(async p => {
           el.querySelector('#loc-lat').value = p.coords.latitude.toFixed(4);
           el.querySelector('#loc-lon').value = p.coords.longitude.toFixed(4);
-          msg.textContent = `Found (±${Math.round(p.coords.accuracy)} m)`;
+          const found = `Found (±${Math.round(p.coords.accuracy)} m)`;
+          // Somewhere else: the old town and areas no longer apply
+          const at = { lat: p.coords.latitude, lon: p.coords.longitude };
+          if (cur.lat !== null && cur.lat !== undefined && distanceKm(at, { lat: +cur.lat, lon: +cur.lon }) < 5 && cur.detected) { msg.textContent = found; return; }
+          el.querySelector('#loc-name').value = '';
+          await libraryReady();
+          if (!el.querySelector('#loc-name').value) el.querySelector('#loc-name').value = nearestPlace(at);
+          detected = true;
+          const had = sel.size;
+          sel.clear(); el.querySelectorAll('[data-zone]').forEach(b => b.classList.remove('on', 'blue'));
+          msg.textContent = found;
+          if (had) msg.textContent += '. Check the place and pick your area again.';
         }, err => { msg.textContent = err.code === 1 ? 'Permission denied. Type the coordinates.' : 'Could not get your location. Type the coordinates.'; }, { timeout: 10000 });
       }
       if (e.target.closest('[data-x]')) done(null);
@@ -106,7 +138,7 @@ export async function locationDialog() {
           el.querySelector('#loc-msg').textContent = 'Enter both latitude and longitude, in decimal degrees.'; return;
         }
         if (!sel.size && lat === null) { el.querySelector('#loc-msg').textContent = 'Pick your area or enter coordinates.'; return; }
-        done({ on: true, name: el.querySelector('#loc-name').value.trim(), country: el.querySelector('#loc-country').value, zones: [...sel], wide: el.querySelector('#loc-wide') ? el.querySelector('#loc-wide').checked : true, lat, lon, radius: +el.querySelector('#loc-radius').value });
+        done({ on: true, detected, name: el.querySelector('#loc-name').value.trim(), country: el.querySelector('#loc-country').value, zones: [...sel], wide: el.querySelector('#loc-wide') ? el.querySelector('#loc-wide').checked : true, lat, lon, radius: +el.querySelector('#loc-radius').value });
       }
     });
   }, { cls: 'wide' });

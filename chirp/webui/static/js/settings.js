@@ -25,7 +25,7 @@ function control(st) {
     if (!v.initialized) return `<span class="faint" title="Not set on this radio">Unspecified</span>`;
     switch (v.type) {
       case 'bool': return `<input type="checkbox" ${attrs} ${v.value ? 'checked' : ''}>`;
-      case 'list': return `<select ${attrs}>${v.options.map(o => `<option${o === v.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      case 'list': return `<select ${attrs}>${v.options.map(o => `<option value="${esc(o)}"${o === v.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
       case 'int': return `<input type="number" ${attrs} value="${esc(v.value)}" min="${v.min ?? ''}" max="${v.max ?? ''}" step="${v.step || 1}">`;
       case 'float': return `<input type="number" ${attrs} value="${esc(v.value)}" min="${v.min ?? ''}" max="${v.max ?? ''}" step="any">`;
       default: return `<input ${attrs} value="${esc(v.value)}" maxlength="${v.maxlen || 64}">`;

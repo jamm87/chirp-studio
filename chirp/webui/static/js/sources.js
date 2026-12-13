@@ -24,7 +24,7 @@ function fieldHTML(f, v, values) {
   const hidden = f.show_if && Object.entries(f.show_if).some(([k, want]) => values[k] !== want);
   let ctl;
   switch (f.type) {
-    case 'select': ctl = `<select id="${id}" name="${esc(f.name)}" ${opts.length ? '' : 'disabled'}>${opts.map(o => `<option${String(o) === String(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`; break;
+    case 'select': ctl = `<select id="${id}" name="${esc(f.name)}" ${opts.length ? '' : 'disabled'}>${opts.map(o => `<option value="${esc(o)}"${String(o) === String(v) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`; break;
     case 'bool': ctl = `<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="${id}" name="${esc(f.name)}" ${v ? 'checked' : ''} style="width:auto;height:auto">${esc(f.label)}</label>`; break;
     case 'multi': ctl = `<div class="tags" style="margin:0">${opts.map(o => `<button type="button" class="pill${(v || []).includes(o) ? ' blue on' : ''}" data-multi="${esc(f.name)}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`; break;
     default: ctl = `<input id="${id}" name="${esc(f.name)}" type="${f.type === 'number' ? 'number' : f.type === 'password' ? 'password' : 'text'}" value="${esc(v ?? '')}" placeholder="${esc(f.placeholder || '')}" autocomplete="off">`;
